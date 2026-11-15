@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c8620f'/%3E%3Cpath d='M16 16c0-2 2-3 3.5-2s1.5 4-1 5.5-6.5 0-7-3.5 2.5-8 7-8 8.5 4 7.5 9' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Compresseur scroll</title>
+<meta name="description" content="Dossier technique bilingue du compresseur scroll de climatisation automobile, SAÉ 1.1, BUT GMP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout : la scène 3D reste fixe en fond, le récit défile par-dessus ; chaque étape est une carte façon cartouche de plan. */
+:root {
+  --paper: #edf0f3;
+  --paper-2: #e1e6eb;
+  --ink: #121922;
+  --muted: #586473;
+  --line: #c2cbd5;
+  --accent: #c8620f;
+  --cold: #1f5fc4;
+  --card: rgba(247, 249, 251, 0.9);
+  --pin-ink: #ffffff;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --bar-h: 52px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1319; --paper-2: #151c25; --ink: #e4e9ef; --muted: #95a2b1; --line: #2b3643;
+    --accent: #f08a30; --cold: #6d9ff0; --card: rgba(17, 24, 32, 0.88); --pin-ink: #111820;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1319; --paper-2: #151c25; --ink: #e4e9ef; --muted: #95a2b1; --line: #2b3643;
+  --accent: #f08a30; --cold: #6d9ff0; --card: rgba(17, 24, 32, 0.88); --pin-ink: #111820;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { scroll-behavior: auto; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+:root:not([lang="en"]) [data-l="en"], :root[lang="en"] [data-l="fr"] { display: none !important; }
+
+/* ---------- scène fixe ---------- */
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; outline: none; }
+#poster {
+  position: fixed; z-index: 0; pointer-events: none;
+  width: min(46vw, 640px); max-width: 100%; height: auto;
+  right: 8vw; top: 50%; transform: translateY(-50%);
+  transition: opacity .6s ease;
+}
+#poster.gone { opacity: 0; }
+#pins { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.pin {
+  position: absolute; left: 0; top: 0;
+  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+  display: grid; place-items: center;
+  font: 500 12px/1 var(--f-mono); font-variant-numeric: tabular-nums;
+  color: var(--pin-ink); background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
+  transform: translate(-50%, -50%);
+  transition: opacity .25s ease;
+}
+#loader {
+  position: fixed; z-index: 2; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  font: 500 12px/1.3 var(--f-mono); color: var(--muted);
+  background: var(--card); border: 1px solid var(--line); padding: 8px 10px;
+}
+#loader[hidden] { display: none !important; }
+
+/* ---------- barre du haut ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.bar {
+  position: fixed; z-index: 5; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
+  height: var(--bar-h);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font: 600 15px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand b { color: var(--accent); font-weight: 700; }
+.lang { display: inline-flex; border: 1px solid var(--ink); }
+.lang button {
+  font: 500 12px/1 var(--f-mono); letter-spacing: .08em;
+  padding: 7px 10px; border: 0; background: transparent; color: var(--ink); cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.lang button:focus-visible, .rail button:focus-visible { outline: 2px solid var(--cold); outline-offset: 2px; }
+
+/* ---------- rail de progression ---------- */
+.rail {
+  position: fixed; z-index: 4; right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%);
+  display: none;
+}
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rail button {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%;
+  background: none; border: 0; cursor: pointer; padding: 4px 0;
+  font: 500 11px/1 var(--f-mono); letter-spacing: .04em; color: var(--muted); text-align: right;
+}
+.rail button span.t { opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; white-space: nowrap; }
+.rail button:hover span.t, .rail button[aria-current="step"] span.t { opacity: 1; transform: none; }
+.rail button span.t { background: var(--paper); padding: 3px 6px; }
+.rail button i { width: 14px; height: 2px; background: var(--line); transition: width .2s, background .2s; flex: none; }
+.rail button[aria-current="step"] { color: var(--ink); }
+.rail button[aria-current="step"] i { width: 28px; background: var(--accent); }
+@media (min-width: 1180px) { .rail { display: block; } }
+
+/* ---------- récit ---------- */
+main#story { position: relative; z-index: 3; pointer-events: none; }
+.step {
+  min-height: 115vh; display: flex; align-items: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: calc(var(--bar-h) + 24px) 24px;
+}
+.step.intro { min-height: 100vh; }
+.step.explode { min-height: 140vh; }
+.step.end { min-height: 130vh; }
+.card {
+  pointer-events: auto;
+  width: min(500px, 100%); margin-left: clamp(0px, 4vw, 72px);
+  background: var(--card); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  padding: 22px 22px 20px;
+  display: grid; gap: 14px;
+}
+.intro .card { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 0; width: min(560px, 100%); }
+.eyebrow { margin: 0; font: 500 12px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.eyebrow b { color: var(--accent); font-weight: 500; }
+h1, h2 { font-family: var(--f-display); font-weight: 700; line-height: .95; margin: 0; text-wrap: balance; letter-spacing: .005em; }
+h1 { font-size: clamp(56px, 8vw, 104px); text-transform: uppercase; }
+h2 { font-size: clamp(34px, 4.4vw, 48px); }
+.lead { margin: 0; font-size: 18px; max-width: 34em; color: var(--ink); }
+.card p { margin: 0; max-width: 60ch; }
+.muted { color: var(--muted); }
+
+/* bloc cartouche (chiffres clés) */
+.block { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, .75fr) minmax(0, 1.5fr); border: 1px solid var(--ink); }
+.block > div { padding: 8px 10px; border-left: 1px solid var(--ink); min-width: 0; }
+.block > div:first-child { border-left: 0; }
+.block span { display: block; font: 500 10.5px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.block strong { display: block; font: 600 22px/1.15 var(--f-display); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.cue { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cue svg { width: 14px; height: 14px; stroke: currentColor; }
+@media (prefers-reduced-motion: no-preference) { .cue svg { animation: nudge 1.8s ease-in-out infinite; } }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+
+/* tableau cartouche des pièces */
+.tablewrap { overflow-x: auto; min-width: 0; }
+table.cart { width: 100%; border-collapse: collapse; font-size: 13.5px; border: 1px solid var(--ink); }
+table.cart th {
+  font: 500 10.5px/1.25 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--ink); white-space: nowrap;
+}
+table.cart td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+table.cart tr:first-child td { border-top: 0; }
+table.cart td.n, table.cart th.n { text-align: right; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.cart td.rep { width: 1%; }
+table.cart .tag {
+  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 5px; border-radius: 11px;
+  background: var(--accent); color: var(--pin-ink); font: 500 11.5px/1 var(--f-mono);
+}
+table.cart .nm { font-weight: 500; }
+table.cart .alt { display: block; font-size: 12px; color: var(--muted); }
+table.cart .dm { display: none; }
+.note { font: 400 12px/1.45 var(--f-mono); color: var(--muted); }
+
+/* ---------- après l'animation ---------- */
+.after { position: relative; z-index: 3; background: var(--paper); border-top: 1px solid var(--line); }
+.after .in {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 72px 56px; display: grid; gap: 28px;
+}
+.after h2 { font-size: clamp(36px, 5vw, 56px); }
+.toc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); border-top: 1px solid var(--ink); }
+.toc li { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.toc .k { font: 500 13px/1.6 var(--f-mono); color: var(--accent); grid-row: span 2; }
+.toc .t { font: 600 22px/1.15 var(--f-display); }
+.toc .s { font: 400 12px/1.4 var(--f-mono); color: var(--muted); letter-spacing: .04em; }
+footer { position: relative; z-index: 3; background: var(--paper-2); }
+footer .in {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 22px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
+  font: 400 12px/1.5 var(--f-mono); color: var(--muted);
+}
+
+/* ---------- téléphone : modèle en haut, cartes en bas ---------- */
+@media (max-width: 760px) {
+  #poster { width: min(78vw, 420px); right: 50%; top: 30%; transform: translate(50%, -50%); }
+  .step { align-items: flex-start; padding-block: 56vh 20px; min-height: 112vh; }
+  .step.intro { align-items: flex-end; min-height: 100vh; padding-block: 50vh 24px; }
+  .card { margin-left: 0; padding: 16px; }
+  .intro .card { padding: 14px; background: var(--card); border-color: var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  table.cart th:nth-child(n+4), table.cart td:nth-child(n+4) { display: none; }
+  table.cart .dm { display: block; margin-top: 3px; font: 400 11.5px/1.4 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lead { font-size: 16px; }
+  .block strong { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { #poster, .pin, .rail button i, .rail button span.t { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<img id="poster" src="compresseur_poster.png" alt="" width="900" height="804">
+<div id="pins" aria-hidden="true"></div>
+<div id="loader" role="status"><span data-l="fr">Chargement du modèle 3D</span><span data-l="en">Loading 3D model</span> <span id="pct">0 %</span></div>
+
+<header class="bar">
+  <span class="brand"><b>SAÉ 1.1</b> · <span data-l="fr">Compresseur scroll</span><span data-l="en">Scroll compressor</span></span>
+  <div class="lang" role="group" aria-label="Langue / Language">
+    <button type="button" id="lang-fr" data-set="fr" aria-pressed="true">FR</button>
+    <button type="button" id="lang-en" data-set="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Étapes"><ol id="rail"></ol></nav>
+
+<main id="story">
+  <section class="step intro" data-key="intro">
+    <div class="card">
+      <p class="eyebrow"><b>SAÉ 1.1</b> · <span data-l="fr">Dossier technique</span><span data-l="en">Technical file</span></p>
+      <h1><span data-l="fr">Compresseur scroll</span><span data-l="en">Scroll compressor</span></h1>
+      <p class="lead">
+        <span data-l="fr">Le compresseur qui fait circuler le fluide frigorigène dans la climatisation d'une voiture. Faites défiler la page pour le démonter pièce par pièce.</span>
+        <span data-l="en">The compressor that circulates refrigerant through a car's air-conditioning system. Scroll down to take it apart piece by piece.</span>
+      </p>
+      <div class="block" role="list">
+        <div role="listitem"><span data-l="fr">Références</span><span data-l="en">Part types</span><strong>40</strong></div>
+        <div role="listitem"><span data-l="fr">Pièces</span><span data-l="en">Parts</span><strong>52</strong></div>
+        <div role="listitem"><span data-l="fr">Encombrement</span><span data-l="en">Overall size</span><strong class="dims-total"></strong></div>
+      </div>
+      <span class="cue"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M7 1v11M2 7.5 7 12.5l5-5"/></svg><span data-l="fr">Faites défiler</span><span data-l="en">Scroll</span></span>
+    </div>
+  </section>
+
+  <section class="step explode" data-key="explode">
+    <article class="card">
+      <p class="eyebrow"><span data-l="fr">Vue éclatée</span><span data-l="en">Exploded view</span></p>
+      <h2><span data-l="fr">52 pièces le long de l'arbre</span><span data-l="en">52 parts along the shaft</span></h2>
+      <p>
+        <span data-l="fr">Les pièces s'écartent le long de l'axe de l'arbre, de la vis arrière du corps jusqu'à l'écrou de l'embrayage. La suite les présente en neuf groupes.</span>
+        <span data-l="en">The parts slide apart along the shaft axis, from the rear screws of the housing to the clutch nut. The next steps show them in nine groups.</span>
+      </p>
+      <div class="block" role="list">
+        <div role="listitem"><span data-l="fr">Longueur éclatée</span><span data-l="en">Exploded length</span><strong class="len-ecl"></strong></div>
+        <div role="listitem"><span data-l="fr">Groupes</span><span data-l="en">Groups</span><strong>9</strong></div>
+        <div role="listitem"><span data-l="fr">Volume matière</span><span data-l="en">Material volume</span><strong class="vol-total"></strong></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="step end" data-key="end">
+    <article class="card">
+      <p class="eyebrow"><span data-l="fr">Remontage</span><span data-l="en">Reassembly</span></p>
+      <h2><span data-l="fr">Retour au compresseur complet</span><span data-l="en">Back to the complete compressor</span></h2>
+      <p>
+        <span data-l="fr">Les pièces reprennent leur place et le compresseur se présente côté arrière, avec ses raccords et son capteur.</span>
+        <span data-l="en">The parts move back into place and the compressor turns to show its rear side, with its ports and its sensor.</span>
+      </p>
+    </article>
+  </section>
+</main>
+
+<section class="after" aria-labelledby="next-title">
+  <div class="in">
+    <div>
+      <p class="eyebrow"><span data-l="fr">Dossier technique</span><span data-l="en">Technical file</span></p>
+      <h2 id="next-title"><span data-l="fr">La suite du dossier</span><span data-l="en">Coming next</span></h2>
+    </div>
+    <ol class="toc">
+      <li><span class="k">01</span><span class="t"><span data-l="fr">Présentation fonctionnelle</span><span data-l="en">Functional overview</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">02</span><span class="t"><span data-l="fr">Fonctionnement du compresseur</span><span data-l="en">How the compressor works</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">03</span><span class="t"><span data-l="fr">Rôle de la poulie débrayable</span><span data-l="en">Role of the clutch pulley</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">04</span><span class="t"><span data-l="fr">Pièces, matériaux et procédés</span><span data-l="en">Parts, materials and processes</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">05</span><span class="t"><span data-l="fr">Graphe de montage</span><span data-l="en">Assembly graph</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">06</span><span class="t"><span data-l="fr">Schéma cinématique</span><span data-l="en">Kinematic diagram</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">07</span><span class="t"><span data-l="fr">Étude électrique de l'électro-aimant</span><span data-l="en">Electrical study of the electromagnet</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+      <li><span class="k">08</span><span class="t"><span data-l="fr">Justification des choix techniques</span><span data-l="en">Justification of technical choices</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
+    </ol>
+  </div>
+</section>
+<footer>
+  <div class="in">
+    <span>SAÉ 1.1 · BUT GMP 1 · 2026-2027</span>
+    <span><span data-l="fr">Modèles 3D : fichiers CATIA de la SAÉ, exportés en STEP</span><span data-l="en">3D models: CATIA files provided for the project, exported to STEP</span></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+const DATA = {"parts":{"CS-Corps":{"rep":1,"fr":"Corps","en":"Housing","qty":1,"dims":[172.6,134.5,132.8],"vol":456.05,"fam":"main","famfr":"Pièces principales"},"CS-Couvercle":{"rep":2,"fr":"Couvercle","en":"Front cover","qty":1,"dims":[124.8,123.3,78.0],"vol":210.3,"fam":"main","famfr":"Pièces principales"},"CS-Volute-Fixe":{"rep":3,"fr":"Volute fixe","en":"Fixed scroll","qty":1,"dims":[110.2,110.0,55.0],"vol":222.27,"fam":"main","famfr":"Pièces principales"},"CS-Volute-Mobile":{"rep":4,"fr":"Volute mobile","en":"Orbiting scroll","qty":1,"dims":[103.0,103.0,57.4],"vol":142.85,"fam":"main","famfr":"Pièces principales"},"CS-Axe-Excentrique":{"rep":5,"fr":"Axe excentrique","en":"Eccentric shaft","qty":1,"dims":[107.7,39.3,39.3],"vol":21.6,"fam":"main","famfr":"Pièces principales"},"CS-Masse-Inertie":{"rep":6,"fr":"Masse d'inertie","en":"Inertia mass","qty":1,"dims":[78.3,62.1,25.6],"vol":34.32,"fam":"main","famfr":"Pièces principales"},"CS-Masselotte":{"rep":7,"fr":"Masselotte","en":"Counterweight","qty":1,"dims":[65.0,32.5,12.0],"vol":12.48,"fam":"main","famfr":"Pièces principales"},"CS-Poulie-Friction":{"rep":8,"fr":"Poulie de friction","en":"Friction pulley","qty":1,"dims":[106.1,106.1,35.0],"vol":82.36,"fam":"clutch","famfr":"Poulie et embrayage"},"CS-Embrayage":{"rep":9,"fr":"Embrayage","en":"Clutch","qty":1,"dims":[106.4,106.3,13.9],"vol":43.92,"fam":"clutch","famfr":"Poulie et embrayage"},"CS-Electro-Aimant":{"rep":10,"fr":"Électro-aimant","en":"Electromagnet","qty":1,"dims":[141.5,118.8,55.7],"vol":100.44,"fam":"clutch","famfr":"Poulie et embrayage"},"CS-Capteur":{"rep":11,"fr":"Capteur","en":"Sensor","qty":1,"dims":[64.9,16.7,15.6],"vol":2.91,"fam":"other","famfr":"Autres pièces"},"CS-Billes":{"rep":12,"fr":"Billes","en":"Balls","qty":1,"dims":[95.1,95.1,10.3],"vol":9.15,"fam":"other","famfr":"Autres pièces"},"CS-Rond-Guide-bille":{"rep":13,"fr":"Rond guide-bille","en":"Ball guide ring","qty":1,"dims":[113.9,113.9,2.5],"vol":9.99,"fam":"other","famfr":"Autres pièces"},"CS-Feuille-Metal-VF":{"rep":14,"fr":"Feuille métal VF","en":"Metal sheet VF","qty":1,"dims":[108.1,102.8,0.3],"vol":2.01,"fam":"other","famfr":"Autres pièces"},"CS-Feuille-Metal-VM":{"rep":15,"fr":"Feuille métal VM","en":"Metal sheet VM","qty":1,"dims":[93.6,89.8,0.3],"vol":1.54,"fam":"other","famfr":"Autres pièces"},"CS-Patin-VF":{"rep":16,"fr":"Patin VF","en":"Pad VF","qty":1,"dims":[80.1,77.6,1.6],"vol":1.17,"fam":"other","famfr":"Autres pièces"},"CS-Patin-VM":{"rep":17,"fr":"Patin VM","en":"Pad VM","qty":1,"dims":[82.8,76.8,1.6],"vol":1.18,"fam":"other","famfr":"Autres pièces"},"CS-Roulement-12-28":{"rep":18,"fr":"Roulement 12-28","en":"Bearing 12-28","qty":1,"dims":[28.0,28.0,8.0],"vol":3.13,"fam":"bearing","famfr":"Roulements"},"CS-Roulmt-35-47":{"rep":19,"fr":"Roulement 35-47","en":"Bearing 35-47","qty":1,"dims":[47.0,47.0,18.0],"vol":9.49,"fam":"bearing","famfr":"Roulements"},"CS-Roulmt-35-52":{"rep":20,"fr":"Roulement 35-52","en":"Bearing 35-52","qty":1,"dims":[52.0,52.0,19.9],"vol":17.71,"fam":"bearing","famfr":"Roulements"},"CS-Roulmt-axe-excentrique":{"rep":21,"fr":"Roulement axe excentrique","en":"Eccentric shaft bearing","qty":1,"dims":[72.0,72.0,14.0],"vol":31.49,"fam":"bearing","famfr":"Roulements"},"CS-Grand-Joint-Torique":{"rep":22,"fr":"Grand joint torique","en":"Large O-ring","qty":1,"dims":[112.0,112.0,2.5],"vol":1.69,"fam":"seal","famfr":"Joints"},"CS-Joint-Torique-Couvercle":{"rep":23,"fr":"Joint torique couvercle","en":"Cover O-ring","qty":1,"dims":[116.0,116.0,2.0],"vol":1.13,"fam":"seal","famfr":"Joints"},"CS-Joint-Metal":{"rep":24,"fr":"Joint métal","en":"Metal gasket","qty":1,"dims":[122.4,122.4,0.3],"vol":0.39,"fam":"seal","famfr":"Joints"},"CS-Joint-SPI":{"rep":25,"fr":"Joint SPI","en":"Lip seal","qty":1,"dims":[25.4,25.4,8.0],"vol":0.86,"fam":"seal","famfr":"Joints"},"CS-Clapet-Rigide":{"rep":26,"fr":"Clapet rigide","en":"Rigid valve","qty":1,"dims":[54.6,18.0,8.0],"vol":2.42,"fam":"valve","famfr":"Clapets"},"CS-Clapet-souple":{"rep":27,"fr":"Clapet souple","en":"Flexible valve","qty":1,"dims":[55.5,18.0,0.5],"vol":0.36,"fam":"valve","famfr":"Clapets"},"CS-Circlips-Ext-10":{"rep":28,"fr":"Circlips extérieur Ø10","en":"External circlip Ø10","qty":1,"dims":[14.0,12.7,0.6],"vol":0.03,"fam":"hardware","famfr":"Circlips"},"CS-Circlips-Ext33":{"rep":29,"fr":"Circlips extérieur Ø33","en":"External circlip Ø33","qty":1,"dims":[41.3,38.8,1.0],"vol":0.35,"fam":"hardware","famfr":"Circlips"},"CS-Circlips-Ext-46":{"rep":30,"fr":"Circlips extérieur Ø46","en":"External circlip Ø46","qty":1,"dims":[54.1,50.7,1.6],"vol":0.91,"fam":"hardware","famfr":"Circlips"},"CS-Circlips-Int-45":{"rep":31,"fr":"Circlips intérieur Ø45","en":"Internal circlip Ø45","qty":1,"dims":[47.6,47.5,0.8],"vol":0.37,"fam":"hardware","famfr":"Circlips"},"CS-Vis_M4x20":{"rep":32,"fr":"Vis M4x20","en":"Screw M4x20","qty":2,"dims":[21.9,9.2,9.2],"vol":0.31,"fam":"hardware","famfr":"Visserie"},"CS-Vis-CHC-M4x16":{"rep":33,"fr":"Vis CHC M4x16","en":"Socket head cap screw M4x16","qty":2,"dims":[20.0,7.0,7.0],"vol":0.33,"fam":"hardware","famfr":"Visserie"},"CS-VIS-M6x16":{"rep":34,"fr":"Vis M6x16","en":"Screw M6x16","qty":1,"dims":[16.0,10.0,10.0],"vol":0.66,"fam":"hardware","famfr":"Visserie"},"CS-Vis_M6x22":{"rep":35,"fr":"Vis M6x22","en":"Screw M6x22","qty":8,"dims":[28.5,13.8,13.8],"vol":1.24,"fam":"hardware","famfr":"Visserie"},"CS-Vis-M8x32":{"rep":36,"fr":"Vis M8x32","en":"Screw M8x32","qty":4,"dims":[43.2,17.5,17.5],"vol":3.18,"fam":"hardware","famfr":"Visserie"},"CS-VisM20x10":{"rep":37,"fr":"Vis M20x10","en":"Screw M20x10","qty":1,"dims":[26.0,26.0,18.0],"vol":5.18,"fam":"hardware","famfr":"Visserie"},"CS-Vis_Gicleur_M10x10":{"rep":38,"fr":"Vis gicleur M10x10","en":"Nozzle screw M10x10","qty":1,"dims":[19.9,16.2,14.0],"vol":2.12,"fam":"hardware","famfr":"Visserie"},"CS-Ecrou-M8":{"rep":39,"fr":"Écrou M8","en":"Nut M8","qty":1,"dims":[15.0,13.0,7.9],"vol":0.88,"fam":"hardware","famfr":"Visserie"},"CS-Grande-Rondelle":{"rep":40,"fr":"Grande rondelle","en":"Large washer","qty":1,"dims":[95.1,95.1,2.0],"vol":4.56,"fam":"hardware","famfr":"Visserie"}},"inst":{"CS-Couvercle__1":[0.0,0.0,-625.669],"CS-Corps__1":[0.0,0.0,-35.745],"CS-Volute-Fixe__1":[0.0,0.0,-184.744],"CS-Clapet-souple__1":[0.0,0.0,-148.173],"CS-Clapet-Rigide__1":[0.0,0.0,-135.97],"CS-Volute-Mobile__1":[0.0,0.0,-337.036],"CS-Roulmt-axe-excentrique__1":[0.0,0.0,-533.341],"CS-Axe-Excentrique__1":[0.0,0.0,-496.212],"CS-Masse-Inertie__1":[0.0,0.0,-468.269],"CS-Masselotte__1":[0.0,0.0,-541.784],"CS-Grande-Rondelle__1":[0.0,0.0,-443.29],"CS-Rond-Guide-bille__1":[0.0,0.0,-410.097],"CS-Roulement-12-28__1":[0.0,0.0,-625.669],"CS-Joint-SPI__1":[0.0,0.0,-625.669],"CS-Electro-Aimant__1":[0.0,0.0,-678.181],"CS-Circlips-Ext-46__1":[0.0,0.0,-730.392],"CS-Circlips-Int-45__1":[0.0,0.0,-337.036],"CS-Roulmt-35-52__1":[0.0,0.0,-751.924],"CS-Circlips-Ext33__1":[0.0,0.0,-790.543],"CS-Roulmt-35-47__1":[0.0,0.0,-337.036],"CS-Circlips-Ext-10__1":[0.0,0.0,-446.792],"CS-Poulie-Friction__1":[0.0,0.0,-751.924],"CS-Embrayage__1":[0.0,0.0,-812.545],"CS-Vis-M8x32__1":[0.0,0.0,44.018],"CS-Vis-M8x32__2":[0.0,0.0,44.018],"CS-Vis-M8x32__3":[0.0,0.0,44.018],"CS-Vis-M8x32__4":[0.0,0.0,44.018],"CS-Vis_M6x22__1":[0.0,0.0,-718.913],"CS-Vis_M6x22__2":[0.0,0.0,-718.913],"CS-Vis_M6x22__3":[0.0,0.0,-718.913],"CS-Vis_M6x22__4":[0.0,0.0,-718.913],"CS-Vis_M6x22__5":[0.0,0.0,-718.913],"CS-Vis_M6x22__6":[0.0,0.0,-718.913],"CS-Vis_M6x22__7":[0.0,0.0,-718.913],"CS-Vis_M6x22__8":[0.0,0.0,-718.913],"CS-Joint-Metal__1":[0.0,0.0,-612.269],"CS-Feuille-Metal-VF__1":[0.0,0.0,-255.97],"CS-Feuille-Metal-VM__1":[0.0,0.0,-281.329],"CS-Grand-Joint-Torique__1":[0.0,0.0,-148.507],"CS-Patin-VF__1":[0.0,0.0,-240.021],"CS-Patin-VM__1":[0.0,0.0,-295.531],"CS-Vis_M4x20__1":[0.0,0.0,-384.021],"CS-Vis_M4x20__2":[0.0,0.0,-384.021],"CS-Billes__1":[0.0,0.0,-361.987],"CS-Vis_Gicleur_M10x10__1":[0.0,41.909,-35.745],"CS-VisM20x10__1":[42.364,0.0,-35.745],"CS-Capteur__1":[0.0,0.0,-35.745],"CS-VIS-M6x16__1":[0.0,0.0,-115.886],"CS-Joint-Torique-Couvercle__1":[0.0,0.0,-601.522],"CS-Vis-CHC-M4x16__1":[0.0,0.0,-563.899],"CS-Vis-CHC-M4x16__2":[0.0,0.0,-563.899],"CS-Ecrou-M8__1":[0.0,0.0,-829.563]},"stations":[{"fr":"Corps","en":"Housing","parts":["CS-Corps","CS-Capteur","CS-Vis-M8x32","CS-VisM20x10","CS-Vis_Gicleur_M10x10"]},{"fr":"Clapets et grand joint","en":"Valves and large O-ring","parts":["CS-Grand-Joint-Torique","CS-Clapet-Rigide","CS-Clapet-souple","CS-VIS-M6x16"]},{"fr":"Volute fixe","en":"Fixed scroll","parts":["CS-Volute-Fixe","CS-Feuille-Metal-VF","CS-Patin-VF"]},{"fr":"Volute mobile","en":"Orbiting scroll","parts":["CS-Volute-Mobile","CS-Feuille-Metal-VM","CS-Patin-VM","CS-Roulmt-35-47","CS-Circlips-Int-45"]},{"fr":"Billes et guide-bille","en":"Balls and ball guide","parts":["CS-Billes","CS-Rond-Guide-bille","CS-Circlips-Ext-10","CS-Vis_M4x20","CS-Grande-Rondelle"]},{"fr":"Axe excentrique","en":"Eccentric shaft","parts":["CS-Axe-Excentrique","CS-Masse-Inertie","CS-Masselotte","CS-Roulmt-axe-excentrique","CS-Vis-CHC-M4x16"]},{"fr":"Couvercle","en":"Front cover","parts":["CS-Couvercle","CS-Roulement-12-28","CS-Joint-Torique-Couvercle","CS-Joint-Metal","CS-Joint-SPI","CS-Vis_M6x22"]},{"fr":"Électro-aimant","en":"Electromagnet","parts":["CS-Electro-Aimant"]},{"fr":"Poulie et embrayage","en":"Pulley and clutch","parts":["CS-Poulie-Friction","CS-Embrayage","CS-Roulmt-35-52","CS-Circlips-Ext33","CS-Circlips-Ext-46","CS-Ecrou-M8"]}],"size":{"assembled":[223.6,172.6,159.4],"exploded":1078.2}};
+const $ = (s) => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- langue ---------- */
+let lang = 'fr';
+try { const s = localStorage.getItem('cs-lang'); if (s === 'fr' || s === 'en') lang = s; } catch (e) {}
+const fmt = (v, d = 1) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(v);
+const fmt2 = (v) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+const T = (fr, en) => `<span data-l="fr">${fr}</span><span data-l="en">${en}</span>`;
+
+/* ---------- étapes : génération des 9 groupes ---------- */
+const story = $('#story'), endStep = story.querySelector('[data-key="end"]');
+DATA.stations.forEach((st, i) => {
+  const sec = document.createElement('section');
+  sec.className = 'step'; sec.dataset.key = 'g' + i;
+  sec.innerHTML = `<article class="card">
+    <p class="eyebrow">${T('Groupe', 'Group')} <b>${i + 1}</b> / ${DATA.stations.length}</p>
+    <h2>${T(st.fr, st.en)}</h2>
+    <div class="tablewrap"><table class="cart"><thead><tr>
+      <th>${T('Rep.', 'Ref.')}</th><th>${T('Désignation', 'Part')}</th><th class="n">${T('Qté', 'Qty')}</th>
+      <th class="n">${T('Encombrement', 'Size')} (mm)</th><th class="n">Vol. (cm³)</th>
+    </tr></thead><tbody data-station="${i}"></tbody></table></div>
+  </article>`;
+  story.insertBefore(sec, endStep);
+});
+
+function renderTexts() {
+  document.querySelectorAll('tbody[data-station]').forEach((tb) => {
+    const st = DATA.stations[+tb.dataset.station];
+    tb.innerHTML = st.parts.map((k) => {
+      const p = DATA.parts[k];
+      const main = lang === 'fr' ? p.fr : p.en, alt = lang === 'fr' ? p.en : p.fr;
+      return `<tr><td class="rep"><span class="tag">${String(p.rep).padStart(2, '0')}</span></td>
+        <td><span class="nm">${main}</span><span class="alt" lang="${lang === 'fr' ? 'en' : 'fr'}">${alt}</span><span class="dm">${p.dims.map((d) => fmt(d)).join(' × ')} mm · ${fmt2(p.vol)} cm³</span></td>
+        <td class="n">${p.qty}</td><td class="n">${p.dims.map((d) => fmt(d)).join(' × ')}</td><td class="n">${fmt2(p.vol)}</td></tr>`;
+    }).join('');
+  });
+  const vol = Object.values(DATA.parts).reduce((s, p) => s + p.qty * p.vol, 0);
+  document.querySelectorAll('.vol-total').forEach((el) => (el.textContent = `${fmt(vol, 0)} cm³`));
+  $('.dims-total').textContent = DATA.size.assembled.map((v) => fmt(v, 0)).join(' × ') + ' mm';
+  $('.len-ecl').textContent = `${fmt(DATA.size.exploded, 0)} mm`;
+  railLabels();
+}
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+  try { localStorage.setItem('cs-lang', l); } catch (e) {}
+  renderTexts();
+}
+document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
+
+/* ---------- rail ---------- */
+const steps = [...story.querySelectorAll('.step')];
+const railEl = $('#rail');
+steps.forEach((s, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button type="button" data-i="${i}"><span class="t"></span><i></i></button>`;
+  li.firstChild.addEventListener('click', () => s.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }));
+  railEl.appendChild(li);
+});
+function railLabels() {
+  railEl.querySelectorAll('button').forEach((b, i) => {
+    const k = steps[i].dataset.key;
+    let t;
+    if (k === 'intro') t = lang === 'fr' ? 'Monté' : 'Assembled';
+    else if (k === 'explode') t = lang === 'fr' ? 'Vue éclatée' : 'Exploded view';
+    else if (k === 'end') t = lang === 'fr' ? 'Remontage' : 'Reassembly';
+    else { const st = DATA.stations[+k.slice(1)]; t = `${+k.slice(1) + 1}. ${lang === 'fr' ? st.fr : st.en}`; }
+    b.querySelector('.t').textContent = t;
+    b.setAttribute('aria-label', t);
+  });
+}
+
+const sizes = {};
+setLang(lang);
+window.CS = { DATA, steps, railEl, sizes, renderTexts, T, get lang() { return lang; } };
+
+})();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const { DATA, steps, railEl, sizes, renderTexts, T } = window.CS;
+const $ = (s) => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const san = (s) => s.replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
+const story = $('#story');
+/* ---------- scène 3D ---------- */
+const canvas = $('#stage'), poster = $('#poster'), loaderEl = $('#loader'), pinsEl = $('#pins');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) { loaderEl.innerHTML = T('La 3D n\'est pas disponible sur cet appareil.', '3D is not available on this device.'); }
+
+if (renderer) {
+  const mobileQ = matchMedia('(max-width: 760px)');
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobileQ.matches ? 1.5 : 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8592, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  scene.add(key, key.target);
+
+  const camera = new THREE.PerspectiveCamera(28, 1, 1, 30000);
+  // repère CAO (Z = axe de l'arbre, X vers le haut) vers repère écran (Y vers le haut)
+  const root = new THREE.Group();
+  root.matrixAutoUpdate = false;
+  root.matrix.set(0, 0, -1, 0,   1, 0, 0, 0,   0, -1, 0, 0,   0, 0, 0, 1);
+  scene.add(root);
+
+  const COLORS = [
+    [/Volute/, '#5b8bd6'], [/Electro/, '#c27a3e'], [/Capteur/, '#3f8f6a'], [/Feuille|Patin/, '#d9a441'],
+    [/Corps|Couvercle/, '#ced3da'], [/Joint|Clapet/, '#33373d'], [/Roul|Billes|Rond-Guide/, '#666d78'],
+    [/Poulie|Embrayage/, '#8e96a0'], [/Vis|VIS|Ecrou|Circlips|Rondelle/, '#bcb5a9'], [/.*/, '#a7afb9'],
+  ];
+  const colorFor = (n) => COLORS.find(([re]) => re.test(n))[1];
+
+  const insts = [];
+  const byBase = new Map();
+  let ready = false;
+
+  // état caméra (actuel et visé)
+  const cur = { e: 0, tx: 0, ty: 0, tz: 0, dist: 600, az: 32, el: 16 };
+  const tgt = { ...cur };
+  let keys = [];
+  let fScroll = 0;
+  let needs = true;
+  let lastT = performance.now();
+  let time0 = performance.now();
+
+  function layout() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    if (mobileQ.matches) camera.setViewOffset(w, h, 0, h * 0.2, w, h);
+    else if (w >= 900) camera.setViewOffset(w, h, -w * 0.19, 0, w, h);
+    else camera.setViewOffset(w, h, -w * 0.12, h * 0.05, w, h);
+    camera.updateProjectionMatrix();
+    computeAnchors();
+    if (ready) buildKeys();
+    needs = true;
+  }
+
+  function fitDist(radius) {
+    const w = innerWidth, h = innerHeight, aspect = w / h;
+    const availW = mobileQ.matches ? 1 : (w >= 900 ? 0.58 : 0.75);
+    const availH = mobileQ.matches ? 0.5 : 0.86;
+    const v = THREE.MathUtils.degToRad(camera.fov) / 2;
+    const hv = Math.atan(Math.tan(v) * availH);
+    const hh = Math.atan(Math.tan(v) * aspect * availW);
+    return radius / Math.sin(Math.min(hv, hh));
+  }
+
+  /* --- ancres de défilement --- */
+  let anchors = [];
+  function computeAnchors() {
+    anchors = steps.map((s) => {
+      const r = s.getBoundingClientRect();
+      return r.top + scrollY + r.height / 2;
+    });
+  }
+  function scrollFloat() {
+    const y = scrollY + innerHeight / 2;
+    if (y <= anchors[0]) return 0;
+    for (let i = 0; i < anchors.length - 1; i++) {
+      if (y < anchors[i + 1]) {
+        const fr = (y - anchors[i]) / (anchors[i + 1] - anchors[i]);
+        return i + fr;
+      }
+    }
+    return anchors.length - 1;
+  }
+
+  /* --- positions --- */
+  let lenMax = 1;
+  function applyExplode(e) {
+    for (const it of insts) {
+      const t = easeIO(clamp((e - it.k) / (1 - it.k), 0, 1));
+      it.o.position.copy(it.p0).addScaledVector(it.d, t);
+    }
+  }
+  function boxOf(list) {
+    const b = new THREE.Box3(), tmp = new THREE.Box3();
+    root.updateMatrixWorld(true);
+    for (const it of list) {
+      if (!it.o.geometry.boundingBox) it.o.geometry.computeBoundingBox();
+      tmp.copy(it.o.geometry.boundingBox).applyMatrix4(it.o.matrixWorld);
+      b.union(tmp);
+    }
+    return b;
+  }
+
+  function buildKeys() {
+    applyExplode(0);
+    const bA = boxOf(insts);
+    applyExplode(1);
+    const bE = boxOf(insts);
+    const sizeE = bE.getSize(new THREE.Vector3());
+    const fit = (box, az, el, extra = {}) => {
+      const c = box.getCenter(new THREE.Vector3());
+      const r = box.getSize(new THREE.Vector3()).length() / 2;
+      return { tx: c.x, ty: c.y, tz: c.z, dist: fitDist(r), az, el, ...extra };
+    };
+    // vue éclatée : le cadrage se fait sur la longueur (axe X écran), donc on n'utilise pas la sphère entière
+    const ecl = fit(bE, mobileQ.matches ? 52 : 14, mobileQ.matches ? 20 : 12, { e: 1 });
+    ecl.dist = mobileQ.matches ? fitDist(sizeE.length() * 0.36) : fitDist(Math.max(sizeE.x * 0.5, sizeE.y * 0.9));
+    keys = [];
+    const intro = fit(bA, 32, 16);
+    intro.dist *= mobileQ.matches ? 1.05 : 1.22;
+    keys.push({ ...intro, e: 0, focus: null, station: -1 });
+    keys.push({ ...ecl, focus: null, station: -1 });
+    DATA.stations.forEach((st, i) => {
+      const list = st.parts.flatMap((p) => byBase.get(p) || []);
+      const b = boxOf(list);
+      keys.push({ ...fit(b, i % 2 ? 22 : 34, 16), e: 1, dist: fitDist(b.getSize(new THREE.Vector3()).length() / 2) * 1.08, focus: new Set(st.parts), station: i });
+    });
+    keys.push({ ...fit(bA, 212, 18), e: 0, focus: null, station: -1 });
+    applyExplode(cur.e);
+    renderTexts();
+  }
+
+  function targetFromScroll() {
+    fScroll = scrollFloat();
+    const i = Math.floor(fScroll), fr = fScroll - i;
+    const A = keys[clamp(i, 0, keys.length - 1)], B = keys[clamp(i + 1, 0, keys.length - 1)];
+    // le passage monté -> éclaté suit directement le défilement ; les autres transitions marquent un temps d'arrêt
+    const t = (i === 0) ? smooth(0.05, 0.95, fr) : smooth(0.25, 0.85, fr);
+    tgt.e = lerp(A.e, B.e, t);
+    tgt.tx = lerp(A.tx, B.tx, t); tgt.ty = lerp(A.ty, B.ty, t); tgt.tz = lerp(A.tz, B.tz, t);
+    tgt.dist = Math.exp(lerp(Math.log(A.dist), Math.log(B.dist), t));
+    tgt.az = lerp(A.az, B.az, t); tgt.el = lerp(A.el, B.el, t);
+    for (const it of insts) {
+      const da = A.focus ? (A.focus.has(it.base) ? 0 : 1) : 0;
+      const db = B.focus ? (B.focus.has(it.base) ? 0 : 1) : 0;
+      it.dimT = lerp(da, db, t);
+    }
+    // rail
+    const near = Math.round(fScroll);
+    railEl.querySelectorAll('button').forEach((b, k) => (k === near ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    // repères numérotés : seulement quand un groupe est bien posé
+    const settle = 1 - smooth(0.12, 0.3, Math.abs(fScroll - near));
+    pinState.station = keys[near] ? keys[near].station : -1;
+    pinState.alpha = pinState.station >= 0 ? settle : 0;
+    needs = true;
+  }
+
+  const pinState = { station: -1, alpha: 0, built: -2, els: [] };
+  const v3 = new THREE.Vector3();
+  function updatePins() {
+    if (pinState.built !== pinState.station) {
+      pinsEl.innerHTML = '';
+      pinState.els = [];
+      if (pinState.station >= 0) {
+        for (const base of DATA.stations[pinState.station].parts) {
+          const el = document.createElement('div');
+          el.className = 'pin';
+          el.textContent = String(DATA.parts[base].rep).padStart(2, '0');
+          pinsEl.appendChild(el);
+          pinState.els.push({ el, list: byBase.get(base) || [] });
+        }
+      }
+      pinState.built = pinState.station;
+    }
+    const w = innerWidth, h = innerHeight;
+    for (const p of pinState.els) {
+      const c = new THREE.Vector3();
+      for (const it of p.list) {
+        if (!it.o.geometry.boundingBox) it.o.geometry.computeBoundingBox();
+        it.o.geometry.boundingBox.getCenter(v3).applyMatrix4(it.o.matrixWorld);
+        c.add(v3);
+      }
+      c.divideScalar(Math.max(1, p.list.length)).project(camera);
+      p.el.style.transform = `translate(${(c.x * 0.5 + 0.5) * w}px, ${(-c.y * 0.5 + 0.5) * h}px) translate(-50%, -50%)`;
+      p.el.style.opacity = c.z < 1 ? pinState.alpha.toFixed(3) : 0;
+    }
+  }
+
+  function placeCamera() {
+    const az = THREE.MathUtils.degToRad(cur.az + (reduceMotion ? 0 : idleSwing())), el = THREE.MathUtils.degToRad(cur.el);
+    camera.position.set(
+      cur.tx + cur.dist * Math.sin(az) * Math.cos(el),
+      cur.ty + cur.dist * Math.sin(el),
+      cur.tz + cur.dist * Math.cos(az) * Math.cos(el),
+    );
+    camera.lookAt(cur.tx, cur.ty, cur.tz);
+    camera.near = cur.dist / 50; camera.far = cur.dist * 20; camera.updateProjectionMatrix();
+    key.position.set(camera.position.x - cur.dist * 0.4, camera.position.y + cur.dist * 0.8, camera.position.z + cur.dist * 0.2);
+    key.target.position.set(cur.tx, cur.ty, cur.tz);
+  }
+  // léger balancement quand le compresseur est monté, en haut de page
+  function idleSwing() {
+    const w = clamp(1 - fScroll * 1.6, 0, 1);
+    return w * 22 * Math.sin((performance.now() - time0) / 1000 * 0.45);
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const a = reduceMotion ? 1 : 1 - Math.exp(-dt * 6);
+    let moving = false;
+    for (const k of ['e', 'tx', 'ty', 'tz', 'dist', 'az', 'el']) {
+      const d = tgt[k] - cur[k];
+      if (Math.abs(d) > (k === 'e' ? 1e-4 : 0.01)) { cur[k] += d * a; moving = true; } else cur[k] = tgt[k];
+    }
+    for (const it of insts) {
+      const d = it.dimT - it.dim;
+      if (Math.abs(d) > 1e-3) { it.dim += d * a; moving = true; } else it.dim = it.dimT;
+      const op = 1 - 0.84 * it.dim;
+      const tr = op < 0.999;
+      if (it.mat.transparent !== tr) { it.mat.transparent = tr; it.mat.depthWrite = !tr; it.mat.needsUpdate = true; }
+      it.mat.opacity = op;
+      if (it.lm) it.lm.opacity = 0.3 * (1 - 0.9 * it.dim);
+    }
+    const inView = scrollY < (anchors[anchors.length - 1] || 0) + innerHeight;
+    const swinging = !reduceMotion && fScroll < 0.62;
+    if (ready && inView && (moving || needs || swinging)) {
+      applyExplode(cur.e);
+      placeCamera();
+      renderer.render(scene, camera);
+      updatePins();
+      needs = false;
+    }
+    canvas.style.visibility = inView ? 'visible' : 'hidden';
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('scroll', () => { if (ready) targetFromScroll(); }, { passive: true });
+  addEventListener('resize', () => { renderer.setPixelRatio(Math.min(devicePixelRatio, mobileQ.matches ? 1.5 : 2)); layout(); if (ready) targetFromScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { computeAnchors(); if (ready) targetFromScroll(); });
+
+  layout();
+
+  const loader = new GLTFLoader();
+  // le modèle est publié en base64 dans un fichier texte (le format .glb n'est pas servi tel quel)
+  async function readAll(res, guess) {
+    const total = Number(res.headers.get('content-length')) || guess;
+    if (!res.body || !res.body.getReader) return new Uint8Array(await res.arrayBuffer());
+    const reader = res.body.getReader(), chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      $('#pct').textContent = `${Math.min(99, Math.round((got / total) * 100))} %`;
+    }
+    const all = new Uint8Array(got); let o = 0;
+    for (const c of chunks) { all.set(c, o); o += c.length; }
+    return all;
+  }
+  // hébergement classique : le .glb est servi tel quel ; sur Claude, il est publié en base64 dans un .txt
+  async function fetchModel() {
+    try {
+      const r = await fetch('compresseur.glb');
+      if (r.ok) {
+        const u = await readAll(r, 4800000);
+        if (u[0] === 0x67 && u[1] === 0x6c && u[2] === 0x54 && u[3] === 0x46) return u.buffer; // « glTF »
+      }
+    } catch (e) {}
+    const res = await fetch('compresseur-glb.txt');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = new TextDecoder().decode(await readAll(res, 6400000));
+    const bin = atob(text.trim()), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return buf.buffer;
+  }
+  const onModelError = () => { loaderEl.innerHTML = T('Le modèle 3D n\'a pas pu se charger.', 'The 3D model could not be loaded.'); };
+  fetchModel().then((buf) => loader.parse(buf, '', onGltf, onModelError)).catch(onModelError);
+  function onGltf(gltf) {
+    const model = gltf.scene;
+    root.add(model);
+    const edgeQueue = [];
+    const edgeCache = new Map();
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      const raw = (o.userData && o.userData.name) || o.name;
+      let key = san(raw);
+      if (!DATA.inst[key] && o.parent) key = san((o.parent.userData && o.parent.userData.name) || o.parent.name);
+      const d = DATA.inst[key];
+      if (!d) return;
+      const base = key.split('__')[0];
+      if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      const mat = new THREE.MeshStandardMaterial({ color: colorFor(base), metalness: 0.35, roughness: 0.46, envMapIntensity: 0.9 });
+      o.material = mat;
+      const it = { o, base, p0: o.position.clone(), d: new THREE.Vector3(d[0], d[1], d[2]), mat, lm: null, dim: 0, dimT: 0, k: 0 };
+      insts.push(it);
+      if (!byBase.has(base)) byBase.set(base, []);
+      byBase.get(base).push(it);
+      edgeQueue.push(it);
+    });
+    lenMax = Math.max(...insts.map((it) => it.d.length()));
+    for (const it of insts) it.k = 0.3 * (1 - it.d.length() / lenMax);
+    ready = true;
+    buildKeys();
+    computeAnchors();
+    targetFromScroll();
+    Object.assign(cur, tgt);
+    for (const it of insts) it.dim = it.dimT;
+    loaderEl.hidden = true;
+    poster.classList.add('gone');
+    // arêtes calculées petit à petit pour ne pas bloquer l'affichage
+    const lineColor = 0x0f141b;
+    const step = () => {
+      const t0 = performance.now();
+      while (edgeQueue.length && performance.now() - t0 < 24) {
+        const it = edgeQueue.shift();
+        let eg = edgeCache.get(it.o.geometry);
+        if (!eg) { eg = new THREE.EdgesGeometry(it.o.geometry, 30); edgeCache.set(it.o.geometry, eg); }
+        it.lm = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0.3 * (1 - 0.9 * it.dim) });
+        it.o.add(new THREE.LineSegments(eg, it.lm));
+      }
+      needs = true;
+      if (edgeQueue.length) setTimeout(step, 0);
+    };
+    setTimeout(step, 60);
+  }
+
+  requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
