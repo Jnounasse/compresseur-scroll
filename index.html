@@ -3,336 +3,543 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c8620f'/%3E%3Cpath d='M16 16c0-2 2-3 3.5-2s1.5 4-1 5.5-6.5 0-7-3.5 2.5-8 7-8 8.5 4 7.5 9' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>Compresseur scroll</title>
-<meta name="description" content="Dossier technique bilingue du compresseur scroll de climatisation automobile, SAÉ 1.1, BUT GMP.">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c0f'/%3E%3Cpath d='M16 16c0-2 2-3 3.5-2s1.5 4-1 5.5-6.5 0-7-3.5 2.5-8 7-8 8.5 4 7.5 9' fill='none' stroke='%23ff7a2e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Compresseur scroll · climatisation automobile</title>
+<meta name="description" content="Compresseur scroll pour climatisation automobile : deux spirales, aucun piston, une compression continue. Vue éclatée 3D, principe de fonctionnement et documentation technique bilingue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..700&display=swap">
 <style>
-/* Layout : la scène 3D reste fixe en fond, le récit défile par-dessus ; chaque étape est une carte façon cartouche de plan. */
+/* Vitrine sombre : la maquette 3D est l'image du site. Scène fixe en fond pendant la vitrine, coupe franche vers la documentation. */
 :root {
-  --paper: #edf0f3;
-  --paper-2: #e1e6eb;
-  --ink: #121922;
-  --muted: #586473;
-  --line: #c2cbd5;
-  --accent: #c8620f;
-  --cold: #1f5fc4;
-  --card: rgba(247, 249, 251, 0.9);
-  --pin-ink: #ffffff;
-  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --bar-h: 52px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0e1319; --paper-2: #151c25; --ink: #e4e9ef; --muted: #95a2b1; --line: #2b3643;
-    --accent: #f08a30; --cold: #6d9ff0; --card: rgba(17, 24, 32, 0.88); --pin-ink: #111820;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #0e1319; --paper-2: #151c25; --ink: #e4e9ef; --muted: #95a2b1; --line: #2b3643;
-  --accent: #f08a30; --cold: #6d9ff0; --card: rgba(17, 24, 32, 0.88); --pin-ink: #111820;
+  --bg: #0a0c0f;
+  --surface: #11151a;
+  --surface-2: #181e25;
+  --ink: #edf1f5;
+  --ink-soft: #a3aebb;
+  --line: #27303a;
+  --accent: #ff7a2e;
+  --accent-ink: #170a03;
+  --cold: #7fb2ff;
+  --p-low: #f5c060;
+  --p-high: #c43d0c;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-text: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --bar-h: 64px;
+  --gut: clamp(18px, 4vw, 56px);
   color-scheme: dark;
+  accent-color: var(--accent);
+  scrollbar-color: #3a4552 var(--bg);
 }
-
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-img { max-width: 100%; }
 html { scroll-behavior: auto; }
 body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--f-body);
-  font-size: 16px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+  margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink);
+  font: 400 17px/1.62 var(--f-text); letter-spacing: .005em;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 :root:not([lang="en"]) [data-l="en"], :root[lang="en"] [data-l="fr"] { display: none !important; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  font: 600 15px/1 var(--f-text); letter-spacing: .01em; text-decoration: none;
+  padding: 15px 22px; border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+  transition: transform .14s var(--ease), background-color .16s var(--ease), color .16s var(--ease), box-shadow .16s var(--ease);
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px -12px rgba(255, 122, 46, .65), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: #3a4552; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: #ff8d4b; }
+  .btn-ghost:hover { border-color: var(--ink); }
+}
+.btn:active { transform: scale(.97); }
+.btn-sm { padding: 10px 16px; font-size: 14px; }
 
 /* ---------- scène fixe ---------- */
-#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; outline: none; }
-#poster {
-  position: fixed; z-index: 0; pointer-events: none;
-  width: min(46vw, 640px); max-width: 100%; height: auto;
-  right: 8vw; top: 50%; transform: translateY(-50%);
-  transition: opacity .6s ease;
-}
+#glow { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(52% 50% at var(--gx, 66%) var(--gy, 48%), rgba(110, 140, 185, .22), transparent 70%),
+    radial-gradient(36% 26% at var(--gx, 66%) calc(var(--gy, 48%) + 26%), rgba(255, 122, 46, .07), transparent 70%);
+  transition: opacity .5s var(--ease); }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; outline: none; }
+#poster { position: fixed; z-index: 1; pointer-events: none; width: 33%; height: auto; left: 56.8%; top: 50%; transform: translateY(-50%); transition: opacity .6s var(--ease); }
 #poster.gone { opacity: 0; }
-#pins { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.pin {
-  position: absolute; left: 0; top: 0;
-  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
-  display: grid; place-items: center;
-  font: 500 12px/1 var(--f-mono); font-variant-numeric: tabular-nums;
-  color: var(--pin-ink); background: var(--accent);
-  box-shadow: 0 0 0 2px var(--paper);
-  transform: translate(-50%, -50%);
-  transition: opacity .25s ease;
+.grain { position: fixed; inset: -50%; z-index: 2; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#tags { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.tag3d {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  font: 500 13px/1 var(--f-text); color: var(--ink); letter-spacing: .01em;
+  padding: 8px 12px; border-radius: 999px; background: rgba(17, 21, 26, .82); border: 1px solid #36404c;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity .25s var(--ease);
 }
-#loader {
-  position: fixed; z-index: 2; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  font: 500 12px/1.3 var(--f-mono); color: var(--muted);
-  background: var(--card); border: 1px solid var(--line); padding: 8px 10px;
-}
-#loader[hidden] { display: none !important; }
+.tag3d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 18px; background: #5b6876; }
+.tag3d::before { content: ""; position: absolute; left: calc(50% - 4px); top: calc(100% + 18px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(10, 12, 15, .8); }
+#loader { position: fixed; z-index: 4; right: var(--gut); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); font: 500 13px/1.3 var(--f-text); color: var(--ink-soft); }
+.exploring #loader { z-index: 61; }
 
-/* ---------- barre du haut ---------- */
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+/* ---------- barre ---------- */
 .bar {
-  position: fixed; z-index: 5; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
-  height: var(--bar-h);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  position: fixed; z-index: 20; left: 0; right: 0; top: 0; height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(var(--gut), env(safe-area-inset-right, 0px)) 0 max(var(--gut), env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; gap: 28px;
+  background: linear-gradient(rgba(10, 12, 15, .86), rgba(10, 12, 15, .55));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
 }
-.brand { font: 600 15px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand b { color: var(--accent); font-weight: 700; }
-.lang { display: inline-flex; border: 1px solid var(--ink); }
-.lang button {
-  font: 500 12px/1 var(--f-mono); letter-spacing: .08em;
-  padding: 7px 10px; border: 0; background: transparent; color: var(--ink); cursor: pointer;
-}
-.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.lang button:focus-visible, .rail button:focus-visible { outline: 2px solid var(--cold); outline-offset: 2px; }
-
-/* ---------- rail de progression ---------- */
-.rail {
-  position: fixed; z-index: 4; right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%);
-  display: none;
-}
-.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.rail button {
-  display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%;
-  background: none; border: 0; cursor: pointer; padding: 4px 0;
-  font: 500 11px/1 var(--f-mono); letter-spacing: .04em; color: var(--muted); text-align: right;
-}
-.rail button span.t { opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; white-space: nowrap; }
-.rail button:hover span.t, .rail button[aria-current="step"] span.t { opacity: 1; transform: none; }
-.rail button span.t { background: var(--paper); padding: 3px 6px; }
-.rail button i { width: 14px; height: 2px; background: var(--line); transition: width .2s, background .2s; flex: none; }
-.rail button[aria-current="step"] { color: var(--ink); }
-.rail button[aria-current="step"] i { width: 28px; background: var(--accent); }
-@media (min-width: 1180px) { .rail { display: block; } }
-
-/* ---------- récit ---------- */
-main#story { position: relative; z-index: 3; pointer-events: none; }
-.step {
-  min-height: 115vh; display: flex; align-items: center;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: calc(var(--bar-h) + 24px) 24px;
-}
-.step.intro { min-height: 100vh; }
-.step.explode { min-height: 140vh; }
-.step.end { min-height: 130vh; }
-.card {
-  pointer-events: auto;
-  width: min(500px, 100%); margin-left: clamp(0px, 4vw, 72px);
-  background: var(--card); border: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  padding: 22px 22px 20px;
-  display: grid; gap: 14px;
-}
-.intro .card { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 0; width: min(560px, 100%); }
-.eyebrow { margin: 0; font: 500 12px/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.eyebrow b { color: var(--accent); font-weight: 500; }
-h1, h2 { font-family: var(--f-display); font-weight: 700; line-height: .95; margin: 0; text-wrap: balance; letter-spacing: .005em; }
-h1 { font-size: clamp(56px, 8vw, 104px); text-transform: uppercase; }
-h2 { font-size: clamp(34px, 4.4vw, 48px); }
-.lead { margin: 0; font-size: 18px; max-width: 34em; color: var(--ink); }
-.card p { margin: 0; max-width: 60ch; }
-.muted { color: var(--muted); }
-
-/* bloc cartouche (chiffres clés) */
-.block { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, .75fr) minmax(0, 1.5fr); border: 1px solid var(--ink); }
-.block > div { padding: 8px 10px; border-left: 1px solid var(--ink); min-width: 0; }
-.block > div:first-child { border-left: 0; }
-.block span { display: block; font: 500 10.5px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.block strong { display: block; font: 600 22px/1.15 var(--f-display); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
-.cue { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.cue svg { width: 14px; height: 14px; stroke: currentColor; }
-@media (prefers-reduced-motion: no-preference) { .cue svg { animation: nudge 1.8s ease-in-out infinite; } }
-@keyframes nudge { 50% { transform: translateY(4px); } }
-
-/* tableau cartouche des pièces */
-.tablewrap { overflow-x: auto; min-width: 0; }
-table.cart { width: 100%; border-collapse: collapse; font-size: 13.5px; border: 1px solid var(--ink); }
-table.cart th {
-  font: 500 10.5px/1.25 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
-  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--ink); white-space: nowrap;
-}
-table.cart td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
-table.cart tr:first-child td { border-top: 0; }
-table.cart td.n, table.cart th.n { text-align: right; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-table.cart td.rep { width: 1%; }
-table.cart .tag {
-  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 5px; border-radius: 11px;
-  background: var(--accent); color: var(--pin-ink); font: 500 11.5px/1 var(--f-mono);
-}
-table.cart .nm { font-weight: 500; }
-table.cart .alt { display: block; font-size: 12px; color: var(--muted); }
-table.cart .dm { display: none; }
-.note { font: 400 12px/1.45 var(--f-mono); color: var(--muted); }
-
-/* ---------- après l'animation ---------- */
-.after { position: relative; z-index: 3; background: var(--paper); border-top: 1px solid var(--line); }
-.after .in {
-  max-width: 1080px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 72px 56px; display: grid; gap: 28px;
-}
-.after h2 { font-size: clamp(36px, 5vw, 56px); }
-.toc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); border-top: 1px solid var(--ink); }
-.toc li { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
-.toc .k { font: 500 13px/1.6 var(--f-mono); color: var(--accent); grid-row: span 2; }
-.toc .t { font: 600 22px/1.15 var(--f-display); }
-.toc .s { font: 400 12px/1.4 var(--f-mono); color: var(--muted); letter-spacing: .04em; }
-footer { position: relative; z-index: 3; background: var(--paper-2); }
-footer .in {
-  max-width: 1080px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 22px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
-  font: 400 12px/1.5 var(--f-mono); color: var(--muted);
+.wordmark { font: 700 15px/1 var(--f-display); font-stretch: 118%; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.wordmark span { color: var(--accent); }
+.links { display: flex; gap: 26px; margin-left: auto; }
+.links a { font: 500 14px/1 var(--f-text); color: var(--ink-soft); text-decoration: none; transition: color .15s var(--ease); }
+.links a:hover { color: var(--ink); }
+.bar-r { display: flex; align-items: center; gap: 14px; }
+.lang { display: inline-flex; border: 1px solid #3a4552; border-radius: 999px; padding: 2px; }
+.lang button { font: 600 12px/1 var(--f-text); letter-spacing: .06em; padding: 7px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+@media (max-width: 979px) { .links { display: none; } .bar-r { margin-left: auto; } }
+@media (max-width: 520px) {
+  :root { --bar-h: 58px; }
+  .bar { gap: 10px; }
+  .wordmark { font-size: 12px; letter-spacing: .03em; font-stretch: 100%; }
+  .bar .btn-sm { padding: 9px 12px; font-size: 13px; }
+  .bar .btn-sm svg { display: none; }
+  .bar-r { gap: 8px; }
 }
 
-/* ---------- téléphone : modèle en haut, cartes en bas ---------- */
+/* ---------- vitrine ---------- */
+main#story { position: relative; z-index: 5; pointer-events: none; }
+.act { min-height: 130vh; display: flex; align-items: center; padding: calc(var(--bar-h) + 40px) var(--gut) 40px; }
+.act .copy { pointer-events: auto; width: min(520px, 100%); display: grid; gap: 20px; }
+.act.trail { justify-content: flex-end; }
+.hero { min-height: 100vh; }
+.hero h1 { font-size: clamp(54px, 6.5vw, 104px); font-weight: 800; font-stretch: 106%; line-height: .9; letter-spacing: -.035em; text-transform: uppercase; }
+.hero .sub { font-size: clamp(18px, 1.5vw, 21px); color: var(--ink-soft); max-width: 27em; }
+.hero .copy { width: min(640px, 100%); gap: 26px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.act h2 { font-size: clamp(40px, 4.6vw, 68px); font-weight: 750; font-stretch: 108%; line-height: .98; letter-spacing: -.03em; }
+.act .copy p { color: var(--ink-soft); max-width: 34em; }
+.act .copy p strong { color: var(--ink); font-weight: 600; }
+.explode { min-height: 230vh; align-items: flex-end; padding-bottom: 12vh; }
+.act.explode { justify-content: flex-end; }
+.act.explode .copy { width: min(700px, 100%); position: sticky; bottom: 6vh; }
+.explode h2 { font-size: clamp(46px, 5.4vw, 88px); }
+.explode h2 .big { color: var(--accent); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+.facts div { display: grid; gap: 2px; }
+.facts span { font: 500 12.5px/1.3 var(--f-text); letter-spacing: .04em; color: var(--ink-soft); }
+.facts strong { font: 700 22px/1.2 var(--f-display); font-stretch: 105%; font-variant-numeric: tabular-nums; }
+.end-act { min-height: 140vh; }
+.act[data-key="core"], .act[data-key="clutch"] { position: relative; }
+.act[data-key="core"]::before, .act[data-key="clutch"]::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 12, 15, .9), rgba(10, 12, 15, .72) 30%, transparent 52%); }
+.act[data-key="core"]::before { background: linear-gradient(270deg, rgba(10, 12, 15, .9), rgba(10, 12, 15, .72) 30%, transparent 52%); }
+.act .copy { position: relative; }
+
 @media (max-width: 760px) {
-  #poster { width: min(78vw, 420px); right: 50%; top: 30%; transform: translate(50%, -50%); }
-  .step { align-items: flex-start; padding-block: 56vh 20px; min-height: 112vh; }
-  .step.intro { align-items: flex-end; min-height: 100vh; padding-block: 50vh 24px; }
-  .card { margin-left: 0; padding: 16px; }
-  .intro .card { padding: 14px; background: var(--card); border-color: var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  table.cart th:nth-child(n+4), table.cart td:nth-child(n+4) { display: none; }
-  table.cart .dm { display: block; margin-top: 3px; font: 400 11.5px/1.4 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .lead { font-size: 16px; }
-  .block strong { font-size: 18px; }
+  #glow { background: radial-gradient(80% 42% at var(--gx, 50%) var(--gy, 30%), rgba(110, 140, 185, .24), transparent 70%); }
+  #poster { width: min(78vw, 420px); left: 50%; top: 30%; transform: translate(-50%, -50%); }
+  .act, .act.trail { justify-content: flex-start; align-items: flex-end; min-height: 125vh; padding-bottom: 8vh; }
+  .act .copy { background: linear-gradient(transparent, rgba(10, 12, 15, .9) 22%); padding-top: 28px; }
+  .hero { min-height: 100vh; padding-bottom: 6vh; }
+  .hero h1 { font-size: clamp(38px, 11vw, 56px); font-stretch: 100%; }
+  .hero .sub { font-size: 17px; }
+  .act h2 { font-size: clamp(34px, 9.4vw, 44px); }
+  .explode { min-height: 200vh; }
+  .act.explode .copy { bottom: 4vh; }
+  .explode h2 { font-size: clamp(40px, 11vw, 56px); }
 }
-@media (prefers-reduced-motion: reduce) { #poster, .pin, .rail button i, .rail button span.t { transition: none; } }
+
+/* ---------- sections en flux ---------- */
+.sec { position: relative; z-index: 6; background: var(--bg); }
+.sec .in { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 11vw, 150px) var(--gut) clamp(64px, 8vw, 110px); }
+.sec h2 { font-size: clamp(40px, 5vw, 76px); font-weight: 750; font-stretch: 108%; line-height: .98; letter-spacing: -.03em; }
+.lead { font-size: clamp(18px, 1.4vw, 20px); color: var(--ink-soft); max-width: 40em; }
+
+/* principe 3D */
+.work .in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.work-head { grid-column: 1 / -1; display: grid; gap: 18px; margin-bottom: 8px; }
+.scroll-fig { margin: 0; display: grid; gap: 16px; min-width: 0; }
+.sc3d { position: relative; width: 100%; aspect-ratio: 1 / .9; max-height: 74vh; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 45%, #1b232c, var(--surface) 70%); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.sc3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.sc3d canvas:active { cursor: grabbing; }
+.sc-lab { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; font: 600 13px/1 var(--f-text); color: var(--ink);
+  background: rgba(17, 21, 26, .85); padding: 7px 11px; border-radius: 999px; border: 1px solid #36404c; transform: translate(-50%, -50%); }
+.sc-msg { position: absolute; inset: auto 0 45% 0; text-align: center; color: var(--ink-soft); font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--ink-soft); margin: 0; padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend .grad { width: 84px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--p-low), var(--p-high)); }
+.fig-note { font-size: 13.5px; color: var(--ink-soft); max-width: 60ch; }
+.work-side { display: grid; gap: 28px; min-width: 0; }
+.phases { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.phases li { display: grid; grid-template-columns: 14px 1fr; gap: 6px 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.phases li::before { content: ""; width: 12px; height: 12px; margin-top: 9px; border-radius: 50%; border: 1.5px solid #4b5765; grid-row: span 2; transition: background-color .3s var(--ease), border-color .3s var(--ease); }
+.phases h3 { font-size: 26px; font-weight: 700; font-stretch: 105%; line-height: 1.1; letter-spacing: -.01em; color: #6f7c8a; transition: color .3s var(--ease); }
+.phases p { grid-column: 2; color: #6f7c8a; max-width: 44ch; transition: color .3s var(--ease); }
+.phases li.on::before { background: var(--accent); border-color: var(--accent); }
+.phases li.on h3 { color: var(--ink); }
+.phases li.on p { color: var(--ink-soft); }
+.motion-note { color: var(--ink-soft); max-width: 52ch; }
+.controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.controls label { display: grid; gap: 8px; flex: 1 1 200px; font-size: 13px; color: var(--ink-soft); }
+.controls input[type="range"] { width: 100%; margin: 0; }
+.controls output { font-variant-numeric: tabular-nums; color: var(--ink); }
+@media (max-width: 900px) { .work .in { grid-template-columns: minmax(0, 1fr); } }
+
+/* caractéristiques */
+.specs { background: linear-gradient(var(--bg), #0d1014); }
+.specs h2 { font-size: clamp(40px, 3.9vw, 60px); }
+.specs .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(40px, 7vw, 110px); align-items: start; }
+.specs-l { display: grid; gap: 40px; position: sticky; top: calc(var(--bar-h) + 40px); }
+.adv { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.adv li { display: grid; gap: 6px; padding-left: 26px; position: relative; }
+.adv li::before { content: ""; position: absolute; left: 0; top: 11px; width: 12px; height: 2px; background: var(--accent); }
+.adv h3 { font-size: 23px; font-weight: 700; font-stretch: 104%; letter-spacing: -.01em; line-height: 1.15; }
+.adv p { color: var(--ink-soft); max-width: 36ch; }
+.ledger { margin: 0; border-top: 1px solid #3a4552; }
+.ledger div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: 6px 24px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.ledger dt { font-size: 14px; color: var(--ink-soft); letter-spacing: .01em; }
+.ledger dd { margin: 0; font: 650 clamp(20px, 1.9vw, 26px)/1.2 var(--f-display); font-stretch: 104%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.ledger dd small { display: block; margin-top: 4px; font: 400 14px/1.45 var(--f-text); color: var(--ink-soft); letter-spacing: 0; }
+.ledger-note { margin-top: 18px; font-size: 13.5px; color: var(--ink-soft); }
+@media (max-width: 900px) { .specs .in { grid-template-columns: minmax(0, 1fr); } .specs-l { position: static; } .ledger div { grid-template-columns: minmax(0, 1fr); } }
+
+/* invitation */
+.invite { overflow: hidden; }
+.invite .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; min-height: 86vh; }
+.invite h2 { font-size: clamp(52px, 7vw, 112px); font-stretch: 112%; font-weight: 800; text-transform: uppercase; line-height: .9; letter-spacing: -.035em; }
+.invite .copy { display: grid; gap: 26px; justify-items: start; }
+.invite .copy p { color: var(--ink-soft); max-width: 30em; font-size: 19px; }
+.invite .btn-primary { font-size: 17px; padding: 18px 28px; }
+.invite figure { margin: 0; position: relative; }
+.invite figure::before { content: ""; position: absolute; inset: 8% 0 0; background: radial-gradient(50% 50% at 50% 55%, rgba(110, 140, 185, .25), transparent 70%); }
+.invite img { position: relative; width: 100%; height: auto; display: block; transform: rotate(-4deg); filter: drop-shadow(0 40px 40px rgba(0, 0, 0, .55)); }
+@media (max-width: 860px) { .invite .in { grid-template-columns: minmax(0, 1fr); min-height: 0; } .invite figure { order: -1; max-width: 460px; justify-self: center; } }
+
+/* documentation */
+.doc { background: var(--surface); border-top: 1px solid var(--line); }
+.doc .in { display: grid; gap: 56px; }
+.doc-head { display: grid; gap: 18px; }
+.doc h3.sub-t { font-size: 26px; font-weight: 700; font-stretch: 105%; letter-spacing: -.01em; margin-bottom: 18px; }
+.outline { list-style: none; margin: 0; padding: 0; border-top: 1px solid #3a4552; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 56px; }
+.outline li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 20px; flex-wrap: wrap; padding: 17px 0; border-bottom: 1px solid var(--line); }
+.outline .t { font: 650 20px/1.2 var(--f-display); font-stretch: 104%; }
+.outline .s { font-size: 13.5px; color: var(--ink-soft); }
+.outline a.s { color: var(--ink); }
+.outline a.s::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 0 56px; border-top: 1px solid #3a4552; }
+.groups details { border-bottom: 1px solid var(--line); }
+.groups summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font: 650 20px/1.2 var(--f-display); font-stretch: 104%; }
+.groups summary::-webkit-details-marker { display: none; }
+.groups summary .c { font: 400 13.5px var(--f-text); color: var(--ink-soft); margin-left: auto; }
+.groups summary svg { width: 18px; height: 18px; flex: none; stroke: var(--ink-soft); transition: transform .2s var(--ease); }
+.groups details[open] summary svg { transform: rotate(45deg); }
+.tablewrap { overflow-x: auto; padding-bottom: 18px; }
+table.cart { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.cart th { font: 500 12px/1.3 var(--f-text); letter-spacing: .04em; color: var(--ink-soft); text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #3a4552; white-space: nowrap; }
+table.cart td { padding: 10px 10px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.cart tr:first-child td { border-top: 0; }
+table.cart .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.cart .rep { color: var(--ink-soft); font-variant-numeric: tabular-nums; width: 1%; }
+table.cart .sw { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; }
+table.cart .alt { display: block; font-size: 12.5px; color: var(--ink-soft); }
+table.cart .dm { display: none; }
+@media (max-width: 640px) {
+  table.cart th:nth-child(n+4), table.cart td:nth-child(n+4) { display: none; }
+  table.cart .dm { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+}
+footer { position: relative; z-index: 6; background: #0d1014; border-top: 1px solid var(--line); }
+footer .in { max-width: 1240px; margin: 0 auto; padding: 28px var(--gut) calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; font-size: 13px; color: var(--ink-soft); }
+
+/* ---------- explorateur 3D ---------- */
+.exploring main#story, .exploring .sec, .exploring footer, .exploring .bar, .exploring #tags { visibility: hidden; }
+.exploring #stage { z-index: 50; visibility: visible !important; touch-action: none; }
+.exploring #glow { opacity: 1 !important; z-index: 49; }
+.ex { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.ex > * { pointer-events: auto; }
+.ex-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 20px; padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gut) 16px; background: linear-gradient(rgba(10, 12, 15, .85), transparent); }
+.ex-top h2 { font-size: 22px; font-weight: 750; font-stretch: 110%; text-transform: uppercase; letter-spacing: .02em; }
+.ex-hint { font-size: 13.5px; color: var(--ink-soft); }
+.ex-close { margin-left: auto; width: 46px; height: 46px; border-radius: 50%; border: 1px solid #3a4552; background: rgba(17, 21, 26, .8); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: border-color .15s var(--ease), transform .14s var(--ease); }
+.ex-close:hover { border-color: var(--ink); }
+.ex-close:active { transform: scale(.95); }
+.ex-close svg { width: 20px; height: 20px; }
+.ex-panel { position: absolute; left: var(--gut); top: 96px; bottom: 28px; width: 320px; display: flex; flex-direction: column; gap: 22px; padding: 22px; border-radius: 20px;
+  background: rgba(17, 21, 26, .84); border: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); overflow: auto; }
+.ex-range { display: grid; gap: 10px; font-size: 13.5px; color: var(--ink-soft); }
+.ex-range span { display: flex; justify-content: space-between; }
+.ex-range output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ex-range input { width: 100%; margin: 0; }
+.ex-groups { display: flex; flex-direction: column; gap: 2px; }
+.ex-groups p { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+.ex-groups button { text-align: left; font: 500 14.5px/1.2 var(--f-text); color: var(--ink-soft); background: transparent; border: 0; border-radius: 10px; padding: 9px 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background-color .15s var(--ease), color .15s var(--ease); }
+.ex-groups button i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.ex-groups button:hover { background: rgba(255, 255, 255, .05); color: var(--ink); }
+.ex-groups button[aria-pressed="true"] { background: rgba(255, 122, 46, .12); color: var(--ink); }
+.ex-info { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 6px; min-height: 120px; }
+.ex-info .nm { font: 700 22px/1.15 var(--f-display); font-stretch: 105%; }
+.ex-info .alt { font-size: 13.5px; color: var(--ink-soft); }
+.ex-info dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; }
+.ex-info dt { color: var(--ink-soft); }
+.ex-info dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ex-info .empty { color: var(--ink-soft); font-size: 14px; }
+.ex-tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+@media (max-width: 760px) {
+  .ex-hint { display: none; }
+  .ex-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 42vh; border-radius: 20px 20px 0 0; padding: 16px var(--gut) calc(16px + env(safe-area-inset-bottom, 0px)); gap: 14px; }
+  .ex-groups { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .ex-groups p { display: none; }
+  .ex-groups button { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font-size: 13.5px; }
+  .ex-info { min-height: 0; padding-top: 12px; }
+  .ex-info .nm { font-size: 19px; }
+  .ex-info dl { grid-template-columns: auto 1fr auto 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
-
-
+<div id="glow" aria-hidden="true"></div>
 <canvas id="stage" aria-hidden="true"></canvas>
-<img id="poster" src="compresseur_poster.png" alt="" width="900" height="804">
-<div id="pins" aria-hidden="true"></div>
-<div id="loader" role="status"><span data-l="fr">Chargement du modèle 3D</span><span data-l="en">Loading 3D model</span> <span id="pct">0 %</span></div>
+<img id="poster" src="compresseur_poster.png" alt="" width="1200" height="1064">
+<div class="grain" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="loader" role="status"><span data-l="fr">Chargement du modèle 3D</span><span data-l="en">Loading the 3D model</span> <span id="pct" class="num">0 %</span></div>
 
 <header class="bar">
-  <span class="brand"><b>SAÉ 1.1</b> · <span data-l="fr">Compresseur scroll</span><span data-l="en">Scroll compressor</span></span>
-  <div class="lang" role="group" aria-label="Langue / Language">
-    <button type="button" id="lang-fr" data-set="fr" aria-pressed="true">FR</button>
-    <button type="button" id="lang-en" data-set="en" aria-pressed="false">EN</button>
+  <a class="wordmark" href="#top"><span data-l="fr">Compresseur <span>scroll</span></span><span data-l="en">Scroll <span>compressor</span></span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#principe"><span data-l="fr">Fonctionnement</span><span data-l="en">How it works</span></a>
+    <a href="#specs"><span data-l="fr">Caractéristiques</span><span data-l="en">Specifications</span></a>
+    <a href="#doc"><span data-l="fr">Documentation</span><span data-l="en">Documentation</span></a>
+  </nav>
+  <div class="bar-r">
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-set="fr" aria-pressed="true">FR</button>
+      <button type="button" data-set="en" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-explore><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span data-l="fr">Explorer en 3D</span><span data-l="en">Explore in 3D</span></button>
   </div>
 </header>
 
-<nav class="rail" aria-label="Étapes"><ol id="rail"></ol></nav>
-
 <main id="story">
-  <section class="step intro" data-key="intro">
-    <div class="card">
-      <p class="eyebrow"><b>SAÉ 1.1</b> · <span data-l="fr">Dossier technique</span><span data-l="en">Technical file</span></p>
+  <section class="act hero" id="top" data-key="hero">
+    <div class="copy">
       <h1><span data-l="fr">Compresseur scroll</span><span data-l="en">Scroll compressor</span></h1>
-      <p class="lead">
-        <span data-l="fr">Le compresseur qui fait circuler le fluide frigorigène dans la climatisation d'une voiture. Faites défiler la page pour le démonter pièce par pièce.</span>
-        <span data-l="en">The compressor that circulates refrigerant through a car's air-conditioning system. Scroll down to take it apart piece by piece.</span>
-      </p>
-      <div class="block" role="list">
-        <div role="listitem"><span data-l="fr">Références</span><span data-l="en">Part types</span><strong>40</strong></div>
-        <div role="listitem"><span data-l="fr">Pièces</span><span data-l="en">Parts</span><strong>52</strong></div>
-        <div role="listitem"><span data-l="fr">Encombrement</span><span data-l="en">Overall size</span><strong class="dims-total"></strong></div>
+      <p class="sub"><span data-l="fr">Le cœur de la climatisation automobile. Deux spirales, aucun piston, une compression continue.</span><span data-l="en">The heart of automotive air conditioning. Two spirals, no piston, continuous compression.</span></p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" data-explore><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span data-l="fr">Explorer en 3D</span><span data-l="en">Explore in 3D</span></button>
+        <a class="btn btn-ghost" href="#principe"><span data-l="fr">Comment il comprime</span><span data-l="en">How it compresses</span></a>
       </div>
-      <span class="cue"><svg viewBox="0 0 14 14" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M7 1v11M2 7.5 7 12.5l5-5"/></svg><span data-l="fr">Faites défiler</span><span data-l="en">Scroll</span></span>
     </div>
   </section>
 
-  <section class="step explode" data-key="explode">
-    <article class="card">
-      <p class="eyebrow"><span data-l="fr">Vue éclatée</span><span data-l="en">Exploded view</span></p>
-      <h2><span data-l="fr">52 pièces le long de l'arbre</span><span data-l="en">52 parts along the shaft</span></h2>
-      <p>
-        <span data-l="fr">Les pièces s'écartent le long de l'axe de l'arbre, de la vis arrière du corps jusqu'à l'écrou de l'embrayage. La suite les présente en neuf groupes.</span>
-        <span data-l="en">The parts slide apart along the shaft axis, from the rear screws of the housing to the clutch nut. The next steps show them in nine groups.</span>
-      </p>
-      <div class="block" role="list">
-        <div role="listitem"><span data-l="fr">Longueur éclatée</span><span data-l="en">Exploded length</span><strong class="len-ecl"></strong></div>
-        <div role="listitem"><span data-l="fr">Groupes</span><span data-l="en">Groups</span><strong>9</strong></div>
-        <div role="listitem"><span data-l="fr">Volume matière</span><span data-l="en">Material volume</span><strong class="vol-total"></strong></div>
+  <section class="act explode" data-key="explode" data-anchor="0.76">
+    <div class="copy">
+      <h2><span data-l="fr"><span class="big num" data-count="52">52</span> pièces.<br>Un seul mouvement.</span><span data-l="en"><span class="big num" data-count="52">52</span> parts.<br>One single motion.</span></h2>
+      <p><span data-l="fr">Il s'ouvre le long de son arbre, du corps jusqu'à l'écrou de la poulie. Chaque pièce vient de la maquette CAO du compresseur réel.</span><span data-l="en">It opens up along its shaft, from the housing to the pulley nut. Every part comes from the CAD model of the real compressor.</span></p>
+      <div class="facts">
+        <div><span data-l="fr">Références</span><span data-l="en">Part numbers</span><strong>40</strong></div>
+        <div><span data-l="fr">Pièces</span><span data-l="en">Parts</span><strong>52</strong></div>
+        <div><span data-l="fr">Longueur éclatée</span><span data-l="en">Exploded length</span><strong class="len-ecl"></strong></div>
       </div>
-    </article>
+    </div>
   </section>
 
-  <section class="step end" data-key="end">
-    <article class="card">
-      <p class="eyebrow"><span data-l="fr">Remontage</span><span data-l="en">Reassembly</span></p>
-      <h2><span data-l="fr">Retour au compresseur complet</span><span data-l="en">Back to the complete compressor</span></h2>
-      <p>
-        <span data-l="fr">Les pièces reprennent leur place et le compresseur se présente côté arrière, avec ses raccords et son capteur.</span>
-        <span data-l="en">The parts move back into place and the compressor turns to show its rear side, with its ports and its sensor.</span>
-      </p>
-    </article>
+  <section class="act trail" data-key="core">
+    <div class="copy">
+      <h2><span data-l="fr">Deux spirales au cœur.</span><span data-l="en">Two spirals at its heart.</span></h2>
+      <p><span data-l="fr">La <strong>volute mobile</strong> décrit un petit cercle contre la <strong>volute fixe</strong>, sans jamais tourner sur elle-même. Le gaz piégé entre les deux est poussé vers le centre et comprimé, en continu.</span><span data-l="en">The <strong>orbiting scroll</strong> travels in a small circle against the <strong>fixed scroll</strong>, without ever spinning on itself. The gas trapped between them is pushed toward the centre and compressed, continuously.</span></p>
+    </div>
+  </section>
+
+  <section class="act" data-key="clutch">
+    <div class="copy">
+      <h2><span data-l="fr">Il ne tourne que quand il le faut.</span><span data-l="en">It only turns when it has to.</span></h2>
+      <p><span data-l="fr">La <strong>poulie</strong> est entraînée par la courroie du moteur. L'<strong>électro-aimant</strong> attire le plateau d'<strong>embrayage</strong> pour lier le compresseur à la poulie, ou le libère quand la climatisation est coupée.</span><span data-l="en">The <strong>pulley</strong> is driven by the engine belt. The <strong>electromagnet</strong> pulls in the <strong>clutch</strong> plate to lock the compressor to the pulley, or releases it when the air conditioning is off.</span></p>
+    </div>
+  </section>
+
+  <section class="act trail end-act" data-key="end">
+    <div class="copy">
+      <h2><span data-l="fr">Compact. Prêt à prendre sa place.</span><span data-l="en">Compact. Ready to take its place.</span></h2>
+      <p><span data-l="fr">Remonté, il tient dans <strong class="dims-total num"></strong> hors tout, raccords et capteur compris.</span><span data-l="en">Reassembled, it fits in <strong class="dims-total num"></strong> overall, ports and sensor included.</span></p>
+    </div>
   </section>
 </main>
 
-<section class="after" aria-labelledby="next-title">
+<section class="sec work" id="principe" aria-labelledby="work-title">
   <div class="in">
-    <div>
-      <p class="eyebrow"><span data-l="fr">Dossier technique</span><span data-l="en">Technical file</span></p>
-      <h2 id="next-title"><span data-l="fr">La suite du dossier</span><span data-l="en">Coming next</span></h2>
+    <div class="work-head">
+      <h2 id="work-title"><span data-l="fr">Comment il comprime</span><span data-l="en">How it compresses</span></h2>
+      <p class="lead"><span data-l="fr">Deux spirales imbriquées enferment le gaz dans des poches en forme de croissant. En avançant vers le centre, chaque poche rétrécit et la pression monte. Prenez la main sur la rotation.</span><span data-l="en">Two nested spirals trap the gas in crescent-shaped pockets. As each pocket moves toward the centre it shrinks, and the pressure rises. Take control of the rotation.</span></p>
     </div>
-    <ol class="toc">
-      <li><span class="k">01</span><span class="t"><span data-l="fr">Présentation fonctionnelle</span><span data-l="en">Functional overview</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">02</span><span class="t"><span data-l="fr">Fonctionnement du compresseur</span><span data-l="en">How the compressor works</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">03</span><span class="t"><span data-l="fr">Rôle de la poulie débrayable</span><span data-l="en">Role of the clutch pulley</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">04</span><span class="t"><span data-l="fr">Pièces, matériaux et procédés</span><span data-l="en">Parts, materials and processes</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">05</span><span class="t"><span data-l="fr">Graphe de montage</span><span data-l="en">Assembly graph</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">06</span><span class="t"><span data-l="fr">Schéma cinématique</span><span data-l="en">Kinematic diagram</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">07</span><span class="t"><span data-l="fr">Étude électrique de l'électro-aimant</span><span data-l="en">Electrical study of the electromagnet</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-      <li><span class="k">08</span><span class="t"><span data-l="fr">Justification des choix techniques</span><span data-l="en">Justification of technical choices</span></span><span class="s"><span data-l="fr">En préparation</span><span data-l="en">In progress</span></span></li>
-    </ol>
+    <figure class="scroll-fig">
+      <div class="sc3d" id="sc3d">
+        <canvas id="sc-canvas" role="img" aria-label="Animation 3D des deux volutes / 3D animation of the two scrolls"></canvas>
+        <span class="sc-lab" id="lab-suc"><span data-l="fr">Aspiration</span><span data-l="en">Suction</span></span>
+        <span class="sc-lab" id="lab-dis"><span data-l="fr">Refoulement</span><span data-l="en">Discharge</span></span>
+        <p class="sc-msg" id="sc-msg" hidden></p>
+      </div>
+      <ul class="legend">
+        <li><i style="background:#2f6fd6"></i><span data-l="fr">Volute fixe</span><span data-l="en">Fixed scroll</span></li>
+        <li><i style="background:#17a589"></i><span data-l="fr">Volute mobile</span><span data-l="en">Orbiting scroll</span></li>
+        <li><i style="background:#e8eef5"></i><span data-l="fr">repère fixé sur la volute mobile</span><span data-l="en">marker fixed on the orbiting scroll</span></li>
+        <li><span data-l="fr">basse</span><span data-l="en">low</span> <span class="grad"></span> <span data-l="fr">haute pression</span><span data-l="en">high pressure</span></li>
+        <li><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--ink)"></i><span data-l="fr">poche suivie</span><span data-l="en">tracked pocket</span></li>
+      </ul>
+      <p class="fig-note"><span data-l="fr">Modèle de principe : spirales en développante de cercle, proportions simplifiées. Le plateau de la volute fixe est rendu transparent. Glissez sur la vue pour la faire pivoter.</span><span data-l="en">Principle model: involute spirals, simplified proportions. The fixed scroll's plate is shown transparent. Drag the view to turn it.</span></p>
+    </figure>
+    <div class="work-side">
+      <ol class="phases" id="phases">
+        <li><h3><span data-l="fr">Aspiration</span><span data-l="en">Intake</span></h3><p><span data-l="fr">Le fluide frigorigène entre par l'orifice d'aspiration, à l'extérieur des spirales, et remplit l'espace encore ouvert.</span><span data-l="en">The refrigerant enters through the suction port, outside the spirals, and fills the space that is still open.</span></p></li>
+        <li><h3><span data-l="fr">Compression</span><span data-l="en">Compression</span></h3><p><span data-l="fr">La poche se ferme. À chaque tour de l'arbre, elle se rapproche du centre et son volume diminue : la pression augmente.</span><span data-l="en">The pocket closes. With each turn of the shaft it moves closer to the centre and its volume shrinks: the pressure rises.</span></p></li>
+        <li><h3><span data-l="fr">Refoulement</span><span data-l="en">Discharge</span></h3><p><span data-l="fr">Au centre, la poche s'ouvre sur l'orifice de refoulement. Un clapet anti-retour empêche le fluide de revenir en arrière.</span><span data-l="en">At the centre the pocket opens onto the discharge port. A non-return valve stops the fluid from flowing back.</span></p></li>
+      </ol>
+      <p class="motion-note"><span data-l="fr">Plusieurs poches sont comprimées en même temps, décalées d'un tour : le débit est continu, sans à-coups.</span><span data-l="en">Several pockets are compressed at once, one turn apart: the flow is continuous and smooth.</span></p>
+      <div class="controls">
+        <button type="button" class="btn btn-ghost btn-sm" id="sc-play" aria-pressed="false">Pause</button>
+        <label for="sc-range"><span><span data-l="fr">Rotation de l'arbre</span><span data-l="en">Shaft rotation</span> : <output id="sc-out" for="sc-range">0°</output></span>
+          <input type="range" id="sc-range" min="0" max="1440" step="1" value="0"></label>
+      </div>
+    </div>
   </div>
 </section>
+
+<section class="sec specs" id="specs" aria-labelledby="specs-title">
+  <div class="in">
+    <div class="specs-l">
+      <h2 id="specs-title"><span data-l="fr">Caractéristiques</span><span data-l="en">Specifications</span></h2>
+      <ul class="adv">
+        <li><h3><span data-l="fr">Compression continue</span><span data-l="en">Continuous compression</span></h3><p><span data-l="fr">Pas de pulsations comme avec un piston : le débit reste régulier.</span><span data-l="en">No pulsing as with a piston: the flow stays steady.</span></p></li>
+        <li><h3><span data-l="fr">Plus silencieux</span><span data-l="en">Quieter</span></h3><p><span data-l="fr">Le mouvement des spirales limite les vibrations.</span><span data-l="en">The motion of the spirals keeps vibration low.</span></p></li>
+        <li><h3><span data-l="fr">Moins de pertes</span><span data-l="en">Fewer losses</span></h3><p><span data-l="fr">Une compression régulière limite les pertes d'énergie.</span><span data-l="en">Steady compression keeps energy losses down.</span></p></li>
+      </ul>
+    </div>
+    <div>
+      <dl class="ledger">
+        <div><dt><span data-l="fr">Technologie</span><span data-l="en">Technology</span></dt><dd><span data-l="fr">Compresseur à spirales (scroll)</span><span data-l="en">Scroll (spiral) compressor</span></dd></div>
+        <div><dt><span data-l="fr">Application</span><span data-l="en">Application</span></dt><dd><span data-l="fr">Climatisation automobile</span><span data-l="en">Automotive air conditioning</span></dd></div>
+        <div><dt><span data-l="fr">Entraînement</span><span data-l="en">Drive</span></dt><dd><span data-l="fr">Poulie à courroie</span><span data-l="en">Belt pulley</span><small><span data-l="fr">avec embrayage électromagnétique</span><span data-l="en">with electromagnetic clutch</span></small></dd></div>
+        <div><dt><span data-l="fr">Encombrement</span><span data-l="en">Overall size</span></dt><dd class="dims-total num"></dd></div>
+        <div><dt><span data-l="fr">Composition</span><span data-l="en">Build</span></dt><dd class="num"><span data-l="fr">52 pièces</span><span data-l="en">52 parts</span><small><span data-l="fr">40 références</span><span data-l="en">40 part numbers</span></small></dd></div>
+        <div><dt><span data-l="fr">Volume de matière</span><span data-l="en">Material volume</span></dt><dd class="vol-total num"></dd></div>
+      </dl>
+      <p class="ledger-note"><span data-l="fr">Valeurs calculées sur la maquette CAO. Les caractéristiques électriques de l'électro-aimant figurent dans la documentation technique.</span><span data-l="en">Values computed from the CAD model. The electrical characteristics of the electromagnet are given in the technical documentation.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec invite" id="prise-en-main" aria-labelledby="invite-title">
+  <div class="in">
+    <div class="copy">
+      <h2 id="invite-title"><span data-l="fr">Prenez-le en main.</span><span data-l="en">Get your hands on it.</span></h2>
+      <p><span data-l="fr">Faites-le tourner, ouvrez-le, isolez un groupe de pièces et touchez une pièce pour connaître son nom et ses cotes.</span><span data-l="en">Spin it, open it up, isolate a group of parts and tap any part to see its name and dimensions.</span></p>
+      <button type="button" class="btn btn-primary" data-explore><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><span data-l="fr">Explorer en 3D</span><span data-l="en">Explore in 3D</span></button>
+    </div>
+    <figure><img src="compresseur_poster.png" alt="" width="1200" height="1064" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec doc" id="doc" aria-labelledby="doc-title">
+  <div class="in">
+    <div class="doc-head">
+      <h2 id="doc-title"><span data-l="fr">Documentation technique</span><span data-l="en">Technical documentation</span></h2>
+      <p class="lead"><span data-l="fr">Dossier technique bilingue du compresseur : fonctionnement, pièces et matériaux, montage, cinématique et étude électrique.</span><span data-l="en">Bilingual technical file for the compressor: operation, parts and materials, assembly, kinematics and electrical study.</span></p>
+    </div>
+    <div>
+      <h3 class="sub-t"><span data-l="fr">Contenu du dossier</span><span data-l="en">Contents</span></h3>
+      <ul class="outline" id="outline"></ul>
+    </div>
+    <div>
+      <h3 class="sub-t"><span data-l="fr">Nomenclature par groupe</span><span data-l="en">Parts list by group</span></h3>
+      <div class="groups" id="groups"></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="in">
-    <span>SAÉ 1.1 · BUT GMP 1 · 2026-2027</span>
-    <span><span data-l="fr">Modèles 3D : fichiers CATIA de la SAÉ, exportés en STEP</span><span data-l="en">3D models: CATIA files provided for the project, exported to STEP</span></span>
+    <span><span data-l="fr">Projet étudiant · SAÉ 1.1 · BUT GMP · IUT de Poitiers · 2026-2027</span><span data-l="en">Student project · SAÉ 1.1 · BUT GMP · IUT de Poitiers · 2026-2027</span></span>
+    <span><span data-l="fr">Produit présenté à titre pédagogique, sans marque ni offre commerciale. Modèles 3D : fichiers CATIA de la SAÉ.</span><span data-l="en">Product shown for teaching purposes, with no brand and no commercial offer. 3D models: CATIA files provided for the project.</span></span>
   </div>
 </footer>
 
+<div class="ex" id="explorer" hidden role="dialog" aria-modal="true" aria-labelledby="ex-title">
+  <div class="ex-top">
+    <h2 id="ex-title"><span data-l="fr">Explorateur 3D</span><span data-l="en">3D explorer</span></h2>
+    <p class="ex-hint"><span data-l="fr">Glissez pour tourner, molette pour zoomer, cliquez une pièce pour l'identifier.</span><span data-l="en">Drag to turn, scroll to zoom, click a part to identify it.</span></p>
+    <button type="button" class="ex-close" id="ex-close"><span class="visually" hidden>Fermer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="ex-panel">
+    <label class="ex-range" for="ex-e"><span><span><span data-l="fr">Éclatement</span><span data-l="en">Explode</span></span><output id="ex-eo" class="num">35 %</output></span><input type="range" id="ex-e" min="0" max="100" value="35"></label>
+    <div class="ex-groups" id="ex-groups" role="group" aria-label="Groupes / Groups"><p><span data-l="fr">Isoler un groupe</span><span data-l="en">Isolate a group</span></p></div>
+    <div class="ex-info" id="ex-info" aria-live="polite"></div>
+  </div>
+</div>
 <script>
 (function () {
 const DATA = {"parts":{"CS-Corps":{"rep":1,"fr":"Corps","en":"Housing","qty":1,"dims":[172.6,134.5,132.8],"vol":456.05,"fam":"main","famfr":"Pièces principales"},"CS-Couvercle":{"rep":2,"fr":"Couvercle","en":"Front cover","qty":1,"dims":[124.8,123.3,78.0],"vol":210.3,"fam":"main","famfr":"Pièces principales"},"CS-Volute-Fixe":{"rep":3,"fr":"Volute fixe","en":"Fixed scroll","qty":1,"dims":[110.2,110.0,55.0],"vol":222.27,"fam":"main","famfr":"Pièces principales"},"CS-Volute-Mobile":{"rep":4,"fr":"Volute mobile","en":"Orbiting scroll","qty":1,"dims":[103.0,103.0,57.4],"vol":142.85,"fam":"main","famfr":"Pièces principales"},"CS-Axe-Excentrique":{"rep":5,"fr":"Axe excentrique","en":"Eccentric shaft","qty":1,"dims":[107.7,39.3,39.3],"vol":21.6,"fam":"main","famfr":"Pièces principales"},"CS-Masse-Inertie":{"rep":6,"fr":"Masse d'inertie","en":"Inertia mass","qty":1,"dims":[78.3,62.1,25.6],"vol":34.32,"fam":"main","famfr":"Pièces principales"},"CS-Masselotte":{"rep":7,"fr":"Masselotte","en":"Counterweight","qty":1,"dims":[65.0,32.5,12.0],"vol":12.48,"fam":"main","famfr":"Pièces principales"},"CS-Poulie-Friction":{"rep":8,"fr":"Poulie de friction","en":"Friction pulley","qty":1,"dims":[106.1,106.1,35.0],"vol":82.36,"fam":"clutch","famfr":"Poulie et embrayage"},"CS-Embrayage":{"rep":9,"fr":"Embrayage","en":"Clutch","qty":1,"dims":[106.4,106.3,13.9],"vol":43.92,"fam":"clutch","famfr":"Poulie et embrayage"},"CS-Electro-Aimant":{"rep":10,"fr":"Électro-aimant","en":"Electromagnet","qty":1,"dims":[141.5,118.8,55.7],"vol":100.44,"fam":"clutch","famfr":"Poulie et embrayage"},"CS-Capteur":{"rep":11,"fr":"Capteur","en":"Sensor","qty":1,"dims":[64.9,16.7,15.6],"vol":2.91,"fam":"other","famfr":"Autres pièces"},"CS-Billes":{"rep":12,"fr":"Billes","en":"Balls","qty":1,"dims":[95.1,95.1,10.3],"vol":9.15,"fam":"other","famfr":"Autres pièces"},"CS-Rond-Guide-bille":{"rep":13,"fr":"Rond guide-bille","en":"Ball guide ring","qty":1,"dims":[113.9,113.9,2.5],"vol":9.99,"fam":"other","famfr":"Autres pièces"},"CS-Feuille-Metal-VF":{"rep":14,"fr":"Feuille métal VF","en":"Metal sheet VF","qty":1,"dims":[108.1,102.8,0.3],"vol":2.01,"fam":"other","famfr":"Autres pièces"},"CS-Feuille-Metal-VM":{"rep":15,"fr":"Feuille métal VM","en":"Metal sheet VM","qty":1,"dims":[93.6,89.8,0.3],"vol":1.54,"fam":"other","famfr":"Autres pièces"},"CS-Patin-VF":{"rep":16,"fr":"Patin VF","en":"Pad VF","qty":1,"dims":[80.1,77.6,1.6],"vol":1.17,"fam":"other","famfr":"Autres pièces"},"CS-Patin-VM":{"rep":17,"fr":"Patin VM","en":"Pad VM","qty":1,"dims":[82.8,76.8,1.6],"vol":1.18,"fam":"other","famfr":"Autres pièces"},"CS-Roulement-12-28":{"rep":18,"fr":"Roulement 12-28","en":"Bearing 12-28","qty":1,"dims":[28.0,28.0,8.0],"vol":3.13,"fam":"bearing","famfr":"Roulements"},"CS-Roulmt-35-47":{"rep":19,"fr":"Roulement 35-47","en":"Bearing 35-47","qty":1,"dims":[47.0,47.0,18.0],"vol":9.49,"fam":"bearing","famfr":"Roulements"},"CS-Roulmt-35-52":{"rep":20,"fr":"Roulement 35-52","en":"Bearing 35-52","qty":1,"dims":[52.0,52.0,19.9],"vol":17.71,"fam":"bearing","famfr":"Roulements"},"CS-Roulmt-axe-excentrique":{"rep":21,"fr":"Roulement axe excentrique","en":"Eccentric shaft bearing","qty":1,"dims":[72.0,72.0,14.0],"vol":31.49,"fam":"bearing","famfr":"Roulements"},"CS-Grand-Joint-Torique":{"rep":22,"fr":"Grand joint torique","en":"Large O-ring","qty":1,"dims":[112.0,112.0,2.5],"vol":1.69,"fam":"seal","famfr":"Joints"},"CS-Joint-Torique-Couvercle":{"rep":23,"fr":"Joint torique couvercle","en":"Cover O-ring","qty":1,"dims":[116.0,116.0,2.0],"vol":1.13,"fam":"seal","famfr":"Joints"},"CS-Joint-Metal":{"rep":24,"fr":"Joint métal","en":"Metal gasket","qty":1,"dims":[122.4,122.4,0.3],"vol":0.39,"fam":"seal","famfr":"Joints"},"CS-Joint-SPI":{"rep":25,"fr":"Joint SPI","en":"Lip seal","qty":1,"dims":[25.4,25.4,8.0],"vol":0.86,"fam":"seal","famfr":"Joints"},"CS-Clapet-Rigide":{"rep":26,"fr":"Clapet rigide","en":"Rigid valve","qty":1,"dims":[54.6,18.0,8.0],"vol":2.42,"fam":"valve","famfr":"Clapets"},"CS-Clapet-souple":{"rep":27,"fr":"Clapet souple","en":"Flexible valve","qty":1,"dims":[55.5,18.0,0.5],"vol":0.36,"fam":"valve","famfr":"Clapets"},"CS-Circlips-Ext-10":{"rep":28,"fr":"Circlips extérieur Ø10","en":"External circlip Ø10","qty":1,"dims":[14.0,12.7,0.6],"vol":0.03,"fam":"hardware","famfr":"Circlips"},"CS-Circlips-Ext33":{"rep":29,"fr":"Circlips extérieur Ø33","en":"External circlip Ø33","qty":1,"dims":[41.3,38.8,1.0],"vol":0.35,"fam":"hardware","famfr":"Circlips"},"CS-Circlips-Ext-46":{"rep":30,"fr":"Circlips extérieur Ø46","en":"External circlip Ø46","qty":1,"dims":[54.1,50.7,1.6],"vol":0.91,"fam":"hardware","famfr":"Circlips"},"CS-Circlips-Int-45":{"rep":31,"fr":"Circlips intérieur Ø45","en":"Internal circlip Ø45","qty":1,"dims":[47.6,47.5,0.8],"vol":0.37,"fam":"hardware","famfr":"Circlips"},"CS-Vis_M4x20":{"rep":32,"fr":"Vis M4x20","en":"Screw M4x20","qty":2,"dims":[21.9,9.2,9.2],"vol":0.31,"fam":"hardware","famfr":"Visserie"},"CS-Vis-CHC-M4x16":{"rep":33,"fr":"Vis CHC M4x16","en":"Socket head cap screw M4x16","qty":2,"dims":[20.0,7.0,7.0],"vol":0.33,"fam":"hardware","famfr":"Visserie"},"CS-VIS-M6x16":{"rep":34,"fr":"Vis M6x16","en":"Screw M6x16","qty":1,"dims":[16.0,10.0,10.0],"vol":0.66,"fam":"hardware","famfr":"Visserie"},"CS-Vis_M6x22":{"rep":35,"fr":"Vis M6x22","en":"Screw M6x22","qty":8,"dims":[28.5,13.8,13.8],"vol":1.24,"fam":"hardware","famfr":"Visserie"},"CS-Vis-M8x32":{"rep":36,"fr":"Vis M8x32","en":"Screw M8x32","qty":4,"dims":[43.2,17.5,17.5],"vol":3.18,"fam":"hardware","famfr":"Visserie"},"CS-VisM20x10":{"rep":37,"fr":"Vis M20x10","en":"Screw M20x10","qty":1,"dims":[26.0,26.0,18.0],"vol":5.18,"fam":"hardware","famfr":"Visserie"},"CS-Vis_Gicleur_M10x10":{"rep":38,"fr":"Vis gicleur M10x10","en":"Nozzle screw M10x10","qty":1,"dims":[19.9,16.2,14.0],"vol":2.12,"fam":"hardware","famfr":"Visserie"},"CS-Ecrou-M8":{"rep":39,"fr":"Écrou M8","en":"Nut M8","qty":1,"dims":[15.0,13.0,7.9],"vol":0.88,"fam":"hardware","famfr":"Visserie"},"CS-Grande-Rondelle":{"rep":40,"fr":"Grande rondelle","en":"Large washer","qty":1,"dims":[95.1,95.1,2.0],"vol":4.56,"fam":"hardware","famfr":"Visserie"}},"inst":{"CS-Couvercle__1":[0.0,0.0,-625.669],"CS-Corps__1":[0.0,0.0,-35.745],"CS-Volute-Fixe__1":[0.0,0.0,-184.744],"CS-Clapet-souple__1":[0.0,0.0,-148.173],"CS-Clapet-Rigide__1":[0.0,0.0,-135.97],"CS-Volute-Mobile__1":[0.0,0.0,-337.036],"CS-Roulmt-axe-excentrique__1":[0.0,0.0,-533.341],"CS-Axe-Excentrique__1":[0.0,0.0,-496.212],"CS-Masse-Inertie__1":[0.0,0.0,-468.269],"CS-Masselotte__1":[0.0,0.0,-541.784],"CS-Grande-Rondelle__1":[0.0,0.0,-443.29],"CS-Rond-Guide-bille__1":[0.0,0.0,-410.097],"CS-Roulement-12-28__1":[0.0,0.0,-625.669],"CS-Joint-SPI__1":[0.0,0.0,-625.669],"CS-Electro-Aimant__1":[0.0,0.0,-678.181],"CS-Circlips-Ext-46__1":[0.0,0.0,-730.392],"CS-Circlips-Int-45__1":[0.0,0.0,-337.036],"CS-Roulmt-35-52__1":[0.0,0.0,-751.924],"CS-Circlips-Ext33__1":[0.0,0.0,-790.543],"CS-Roulmt-35-47__1":[0.0,0.0,-337.036],"CS-Circlips-Ext-10__1":[0.0,0.0,-446.792],"CS-Poulie-Friction__1":[0.0,0.0,-751.924],"CS-Embrayage__1":[0.0,0.0,-812.545],"CS-Vis-M8x32__1":[0.0,0.0,44.018],"CS-Vis-M8x32__2":[0.0,0.0,44.018],"CS-Vis-M8x32__3":[0.0,0.0,44.018],"CS-Vis-M8x32__4":[0.0,0.0,44.018],"CS-Vis_M6x22__1":[0.0,0.0,-718.913],"CS-Vis_M6x22__2":[0.0,0.0,-718.913],"CS-Vis_M6x22__3":[0.0,0.0,-718.913],"CS-Vis_M6x22__4":[0.0,0.0,-718.913],"CS-Vis_M6x22__5":[0.0,0.0,-718.913],"CS-Vis_M6x22__6":[0.0,0.0,-718.913],"CS-Vis_M6x22__7":[0.0,0.0,-718.913],"CS-Vis_M6x22__8":[0.0,0.0,-718.913],"CS-Joint-Metal__1":[0.0,0.0,-612.269],"CS-Feuille-Metal-VF__1":[0.0,0.0,-255.97],"CS-Feuille-Metal-VM__1":[0.0,0.0,-281.329],"CS-Grand-Joint-Torique__1":[0.0,0.0,-148.507],"CS-Patin-VF__1":[0.0,0.0,-240.021],"CS-Patin-VM__1":[0.0,0.0,-295.531],"CS-Vis_M4x20__1":[0.0,0.0,-384.021],"CS-Vis_M4x20__2":[0.0,0.0,-384.021],"CS-Billes__1":[0.0,0.0,-361.987],"CS-Vis_Gicleur_M10x10__1":[0.0,41.909,-35.745],"CS-VisM20x10__1":[42.364,0.0,-35.745],"CS-Capteur__1":[0.0,0.0,-35.745],"CS-VIS-M6x16__1":[0.0,0.0,-115.886],"CS-Joint-Torique-Couvercle__1":[0.0,0.0,-601.522],"CS-Vis-CHC-M4x16__1":[0.0,0.0,-563.899],"CS-Vis-CHC-M4x16__2":[0.0,0.0,-563.899],"CS-Ecrou-M8__1":[0.0,0.0,-829.563]},"stations":[{"fr":"Corps","en":"Housing","parts":["CS-Corps","CS-Capteur","CS-Vis-M8x32","CS-VisM20x10","CS-Vis_Gicleur_M10x10"]},{"fr":"Clapets et grand joint","en":"Valves and large O-ring","parts":["CS-Grand-Joint-Torique","CS-Clapet-Rigide","CS-Clapet-souple","CS-VIS-M6x16"]},{"fr":"Volute fixe","en":"Fixed scroll","parts":["CS-Volute-Fixe","CS-Feuille-Metal-VF","CS-Patin-VF"]},{"fr":"Volute mobile","en":"Orbiting scroll","parts":["CS-Volute-Mobile","CS-Feuille-Metal-VM","CS-Patin-VM","CS-Roulmt-35-47","CS-Circlips-Int-45"]},{"fr":"Billes et guide-bille","en":"Balls and ball guide","parts":["CS-Billes","CS-Rond-Guide-bille","CS-Circlips-Ext-10","CS-Vis_M4x20","CS-Grande-Rondelle"]},{"fr":"Axe excentrique","en":"Eccentric shaft","parts":["CS-Axe-Excentrique","CS-Masse-Inertie","CS-Masselotte","CS-Roulmt-axe-excentrique","CS-Vis-CHC-M4x16"]},{"fr":"Couvercle","en":"Front cover","parts":["CS-Couvercle","CS-Roulement-12-28","CS-Joint-Torique-Couvercle","CS-Joint-Metal","CS-Joint-SPI","CS-Vis_M6x22"]},{"fr":"Électro-aimant","en":"Electromagnet","parts":["CS-Electro-Aimant"]},{"fr":"Poulie et embrayage","en":"Pulley and clutch","parts":["CS-Poulie-Friction","CS-Embrayage","CS-Roulmt-35-52","CS-Circlips-Ext33","CS-Circlips-Ext-46","CS-Ecrou-M8"]}],"size":{"assembled":[223.6,172.6,159.4],"exploded":1078.2}};
+/* couleurs des pièces (3D, pastilles des tableaux, explorateur) */
+const COLORS = [
+  [/Volute-Fixe/, '#2f6fd6'], [/Volute-Mobile/, '#17a589'],
+  [/Axe-Excentrique|Masse-Inertie|Masselotte/, '#7b5cc4'],
+  [/Electro/, '#c8782f'], [/Poulie|Embrayage/, '#a3364a'],
+  [/Capteur/, '#3e9a55'], [/Clapet/, '#d6457a'], [/Feuille|Patin/, '#e3c04a'],
+  [/Corps/, '#c9d2dc'], [/Couvercle/, '#dcd2c2'],
+  [/Joint/, '#2a2e35'], [/Roul|Billes|Rond-Guide|Rondelle/, '#6b7480'],
+  [/Vis|VIS|Ecrou|Circlips/, '#b9b2a5'], [/.*/, '#a7afb9'],
+];
+const colorFor = (n) => COLORS.find(([re]) => re.test(n))[1];
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- langue ---------- */
 let lang = 'fr';
 try { const s = localStorage.getItem('cs-lang'); if (s === 'fr' || s === 'en') lang = s; } catch (e) {}
 const fmt = (v, d = 1) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(v);
 const fmt2 = (v) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
 const T = (fr, en) => `<span data-l="fr">${fr}</span><span data-l="en">${en}</span>`;
+const plus = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-/* ---------- étapes : génération des 9 groupes ---------- */
-const story = $('#story'), endStep = story.querySelector('[data-key="end"]');
-DATA.stations.forEach((st, i) => {
-  const sec = document.createElement('section');
-  sec.className = 'step'; sec.dataset.key = 'g' + i;
-  sec.innerHTML = `<article class="card">
-    <p class="eyebrow">${T('Groupe', 'Group')} <b>${i + 1}</b> / ${DATA.stations.length}</p>
-    <h2>${T(st.fr, st.en)}</h2>
-    <div class="tablewrap"><table class="cart"><thead><tr>
-      <th>${T('Rep.', 'Ref.')}</th><th>${T('Désignation', 'Part')}</th><th class="n">${T('Qté', 'Qty')}</th>
-      <th class="n">${T('Encombrement', 'Size')} (mm)</th><th class="n">Vol. (cm³)</th>
-    </tr></thead><tbody data-station="${i}"></tbody></table></div>
-  </article>`;
-  story.insertBefore(sec, endStep);
-});
+/* ---------- documentation : plan du dossier ---------- */
+const OUTLINE = [
+  ['Présentation fonctionnelle', 'Functional overview'],
+  ['Fonctionnement du compresseur', 'How the compressor works', '#principe', 'Principe animé en ligne', 'Animated principle online'],
+  ['Rôle de la poulie débrayable', 'Role of the clutch pulley'],
+  ['Pièces, matériaux et procédés', 'Parts, materials and processes', '#groups', 'Nomenclature en ligne', 'Parts list online'],
+  ['Graphe de montage', 'Assembly graph'],
+  ['Schéma cinématique', 'Kinematic diagram'],
+  ["Étude électrique de l'électro-aimant", 'Electrical study of the electromagnet'],
+  ['Justification des choix techniques', 'Justification of technical choices'],
+];
+$('#outline').innerHTML = OUTLINE.map(([fr, en, href, sfr, sen]) => `<li><span class="t">${T(fr, en)}</span>${href
+  ? `<a class="s" href="${href}">${T(sfr, sen)}</a>` : `<span class="s">${T('En préparation', 'In progress')}</span>`}</li>`).join('');
+
+/* ---------- documentation : nomenclature par groupe ---------- */
+$('#groups').innerHTML = DATA.stations.map((st, i) => `<details${i === 0 ? ' open' : ''}>
+  <summary>${T(st.fr, st.en)}<span class="c">${st.parts.reduce((s, k) => s + DATA.parts[k].qty, 0)} ${T('pièces', 'parts')}</span>${plus}</summary>
+  <div class="tablewrap"><table class="cart"><thead><tr>
+    <th>${T('Rep.', 'Ref.')}</th><th>${T('Désignation', 'Part')}</th><th class="n">${T('Qté', 'Qty')}</th>
+    <th class="n">${T('Encombrement', 'Size')} (mm)</th><th class="n">Vol. (cm³)</th>
+  </tr></thead><tbody data-station="${i}"></tbody></table></div></details>`).join('');
+
+/* ---------- explorateur : boutons de groupes ---------- */
+const exG = $('#ex-groups');
+exG.insertAdjacentHTML('beforeend', `<button type="button" data-g="-1" aria-pressed="true"><i style="background:var(--ink)"></i>${T('Compresseur complet', 'Whole compressor')}</button>` +
+  DATA.stations.map((st, i) => `<button type="button" data-g="${i}" aria-pressed="false"><i style="background:${colorFor(st.parts[0])}"></i>${T(st.fr, st.en)}</button>`).join(''));
 
 function renderTexts() {
   document.querySelectorAll('tbody[data-station]').forEach((tb) => {
@@ -340,16 +547,18 @@ function renderTexts() {
     tb.innerHTML = st.parts.map((k) => {
       const p = DATA.parts[k];
       const main = lang === 'fr' ? p.fr : p.en, alt = lang === 'fr' ? p.en : p.fr;
-      return `<tr><td class="rep"><span class="tag">${String(p.rep).padStart(2, '0')}</span></td>
-        <td><span class="nm">${main}</span><span class="alt" lang="${lang === 'fr' ? 'en' : 'fr'}">${alt}</span><span class="dm">${p.dims.map((d) => fmt(d)).join(' × ')} mm · ${fmt2(p.vol)} cm³</span></td>
-        <td class="n">${p.qty}</td><td class="n">${p.dims.map((d) => fmt(d)).join(' × ')}</td><td class="n">${fmt2(p.vol)}</td></tr>`;
+      const dims = p.dims.map((d) => fmt(d)).join(' × ');
+      return `<tr><td class="rep">${String(p.rep).padStart(2, '0')}</td>
+        <td><i class="sw" style="background:${colorFor(k)}"></i>${main}<span class="alt" lang="${lang === 'fr' ? 'en' : 'fr'}">${alt}</span><span class="dm">${dims} mm · ${fmt2(p.vol)} cm³</span></td>
+        <td class="n">${p.qty}</td><td class="n">${dims}</td><td class="n">${fmt2(p.vol)}</td></tr>`;
     }).join('');
   });
   const vol = Object.values(DATA.parts).reduce((s, p) => s + p.qty * p.vol, 0);
   document.querySelectorAll('.vol-total').forEach((el) => (el.textContent = `${fmt(vol, 0)} cm³`));
-  $('.dims-total').textContent = DATA.size.assembled.map((v) => fmt(v, 0)).join(' × ') + ' mm';
-  $('.len-ecl').textContent = `${fmt(DATA.size.exploded, 0)} mm`;
-  railLabels();
+  document.querySelectorAll('.dims-total').forEach((el) => (el.textContent = DATA.size.assembled.map((v) => fmt(v, 0)).join(' × ') + ' mm'));
+  document.querySelectorAll('.len-ecl').forEach((el) => (el.textContent = `${fmt(DATA.size.exploded, 0)} mm`));
+  const close = $('#ex-close'); close.setAttribute('aria-label', lang === 'fr' ? "Fermer l'explorateur" : 'Close the explorer');
+  document.dispatchEvent(new CustomEvent('cs:lang'));
 }
 function setLang(l) {
   lang = l;
@@ -360,32 +569,27 @@ function setLang(l) {
 }
 document.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
 
-/* ---------- rail ---------- */
-const steps = [...story.querySelectorAll('.step')];
-const railEl = $('#rail');
-steps.forEach((s, i) => {
-  const li = document.createElement('li');
-  li.innerHTML = `<button type="button" data-i="${i}"><span class="t"></span><i></i></button>`;
-  li.firstChild.addEventListener('click', () => s.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }));
-  railEl.appendChild(li);
-});
-function railLabels() {
-  railEl.querySelectorAll('button').forEach((b, i) => {
-    const k = steps[i].dataset.key;
-    let t;
-    if (k === 'intro') t = lang === 'fr' ? 'Monté' : 'Assembled';
-    else if (k === 'explode') t = lang === 'fr' ? 'Vue éclatée' : 'Exploded view';
-    else if (k === 'end') t = lang === 'fr' ? 'Remontage' : 'Reassembly';
-    else { const st = DATA.stations[+k.slice(1)]; t = `${+k.slice(1) + 1}. ${lang === 'fr' ? st.fr : st.en}`; }
-    b.querySelector('.t').textContent = t;
-    b.setAttribute('aria-label', t);
-  });
+/* ---------- compteur 52 (chiffre réel) ---------- */
+const counters = [...document.querySelectorAll('[data-count]')];
+if (!reduceMotion) {
+  counters.forEach((el) => (el.textContent = '0'));
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), end = +counters[0].dataset.count;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 1400), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      counters.forEach((el) => (el.textContent = v));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.6 });
+  counters.forEach((el) => io.observe(el));
 }
 
-const sizes = {};
+const steps = [...document.querySelectorAll('#story .act')];
 setLang(lang);
-window.CS = { DATA, steps, railEl, sizes, renderTexts, T, get lang() { return lang; } };
-
+window.CS = { DATA, colorFor, steps, renderTexts, T, fmt, fmt2, get lang() { return lang; } };
 })();
 </script>
 <script type="importmap">
@@ -398,36 +602,45 @@ window.CS = { DATA, steps, railEl, sizes, renderTexts, T, get lang() { return la
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const { DATA, steps, railEl, sizes, renderTexts, T } = window.CS;
+const CS = window.CS;
+const { DATA, colorFor, steps, T } = CS;
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const san = (s) => s.replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
-const story = $('#story');
-/* ---------- scène 3D ---------- */
-const canvas = $('#stage'), poster = $('#poster'), loaderEl = $('#loader'), pinsEl = $('#pins');
+const pname = (base) => (CS.lang === 'fr' ? DATA.parts[base].fr : DATA.parts[base].en);
+
+const canvas = $('#stage'), poster = $('#poster'), loaderEl = $('#loader'), tagsEl = $('#tags'), glow = $('#glow');
+const exEl = $('#explorer'), exInfo = $('#ex-info'), exRange = $('#ex-e'), exOut = $('#ex-eo');
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-} catch (e) { loaderEl.innerHTML = T('La 3D n\'est pas disponible sur cet appareil.', '3D is not available on this device.'); }
+} catch (e) {
+  loaderEl.innerHTML = T("La 3D n'est pas disponible sur cet appareil.", '3D is not available on this device.');
+  document.querySelectorAll('[data-explore]').forEach((b) => (b.disabled = true));
+}
 
 if (renderer) {
   const mobileQ = matchMedia('(max-width: 760px)');
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobileQ.matches ? 1.5 : 2));
+  const pr = () => Math.min(devicePixelRatio, mobileQ.matches ? 1.5 : 2);
+  renderer.setPixelRatio(pr());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.15;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8592, 0.6));
-  const key = new THREE.DirectionalLight(0xffffff, 1.4);
-  scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x0a0c0f, 0.35));
+  const key = new THREE.DirectionalLight(0xffffff, 2.1);
+  const rim = new THREE.DirectionalLight(0x8fb8ff, 2.6);
+  scene.add(key, key.target, rim, rim.target);
 
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 30000);
   // repère CAO (Z = axe de l'arbre, X vers le haut) vers repère écran (Y vers le haut)
@@ -436,71 +649,52 @@ if (renderer) {
   root.matrix.set(0, 0, -1, 0,   1, 0, 0, 0,   0, -1, 0, 0,   0, 0, 0, 1);
   scene.add(root);
 
-  const COLORS = [
-    [/Volute/, '#5b8bd6'], [/Electro/, '#c27a3e'], [/Capteur/, '#3f8f6a'], [/Feuille|Patin/, '#d9a441'],
-    [/Corps|Couvercle/, '#ced3da'], [/Joint|Clapet/, '#33373d'], [/Roul|Billes|Rond-Guide/, '#666d78'],
-    [/Poulie|Embrayage/, '#8e96a0'], [/Vis|VIS|Ecrou|Circlips|Rondelle/, '#bcb5a9'], [/.*/, '#a7afb9'],
-  ];
-  const colorFor = (n) => COLORS.find(([re]) => re.test(n))[1];
-
-  const insts = [];
-  const byBase = new Map();
-  let ready = false;
-
-  // état caméra (actuel et visé)
-  const cur = { e: 0, tx: 0, ty: 0, tz: 0, dist: 600, az: 32, el: 16 };
-  const tgt = { ...cur };
-  let keys = [];
-  let fScroll = 0;
-  let needs = true;
-  let lastT = performance.now();
-  let time0 = performance.now();
-
-  function layout() {
-    const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    if (mobileQ.matches) camera.setViewOffset(w, h, 0, h * 0.2, w, h);
-    else if (w >= 900) camera.setViewOffset(w, h, -w * 0.19, 0, w, h);
-    else camera.setViewOffset(w, h, -w * 0.12, h * 0.05, w, h);
-    camera.updateProjectionMatrix();
-    computeAnchors();
-    if (ready) buildKeys();
-    needs = true;
+  function material(base) {
+    let metalness = 0.5, roughness = 0.36;
+    if (/Joint/.test(base)) { metalness = 0; roughness = 0.72; }
+    else if (/Corps|Couvercle/.test(base)) { metalness = 0.72; roughness = 0.3; }
+    else if (/Roul|Billes|Rond-Guide|Rondelle|Vis|VIS|Ecrou|Circlips/.test(base)) { metalness = 0.85; roughness = 0.26; }
+    return new THREE.MeshStandardMaterial({ color: colorFor(base), metalness, roughness, envMapIntensity: 1 });
   }
 
-  function fitDist(radius) {
-    const w = innerWidth, h = innerHeight, aspect = w / h;
-    const availW = mobileQ.matches ? 1 : (w >= 900 ? 0.58 : 0.75);
-    const availH = mobileQ.matches ? 0.5 : 0.86;
+  const insts = [], byBase = new Map(), byObj = new Map();
+  let ready = false;
+
+  /* scènes de la vitrine (une par section) */
+  const CORE = ['CS-Volute-Fixe', 'CS-Volute-Mobile', 'CS-Feuille-Metal-VF', 'CS-Feuille-Metal-VM', 'CS-Patin-VF', 'CS-Patin-VM'];
+  const CLUTCH = ['CS-Poulie-Friction', 'CS-Embrayage', 'CS-Electro-Aimant', 'CS-Roulmt-35-52', 'CS-Circlips-Ext33', 'CS-Circlips-Ext-46', 'CS-Ecrou-M8'];
+  const SCENES = {
+    hero: {},
+    explode: {},
+    core: { focus: CORE, labels: ['CS-Volute-Fixe', 'CS-Volute-Mobile'] },
+    clutch: { focus: CLUTCH, labels: ['CS-Poulie-Friction', 'CS-Embrayage', 'CS-Electro-Aimant'], labelsM: ['CS-Poulie-Friction', 'CS-Electro-Aimant'] },
+    end: {},
+  };
+
+  const cur = { e: 0, tx: 0, ty: 0, tz: 0, dist: 600, az: 32, el: 16, ox: -0.2, oy: 0 };
+  const tgt = { ...cur };
+  let keys = [], fScroll = 0, needs = true, lastT = performance.now();
+  const time0 = performance.now();
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+
+  function fitDist(radius, availW, availH) {
+    const aspect = innerWidth / innerHeight;
     const v = THREE.MathUtils.degToRad(camera.fov) / 2;
-    const hv = Math.atan(Math.tan(v) * availH);
-    const hh = Math.atan(Math.tan(v) * aspect * availW);
+    const hv = Math.atan(Math.tan(v) * availH), hh = Math.atan(Math.tan(v) * aspect * availW);
     return radius / Math.sin(Math.min(hv, hh));
   }
 
-  /* --- ancres de défilement --- */
+  /* ancres de défilement : centre de chaque section */
   let anchors = [];
-  function computeAnchors() {
-    anchors = steps.map((s) => {
-      const r = s.getBoundingClientRect();
-      return r.top + scrollY + r.height / 2;
-    });
-  }
+  // ancre = point de la section où la scène est posée (plus bas pour la vue éclatée, qui reste ouverte plus longtemps)
+  function computeAnchors() { anchors = steps.map((s) => { const r = s.getBoundingClientRect(); return r.top + scrollY + r.height * (+s.dataset.anchor || 0.5); }); }
   function scrollFloat() {
     const y = scrollY + innerHeight / 2;
     if (y <= anchors[0]) return 0;
-    for (let i = 0; i < anchors.length - 1; i++) {
-      if (y < anchors[i + 1]) {
-        const fr = (y - anchors[i]) / (anchors[i + 1] - anchors[i]);
-        return i + fr;
-      }
-    }
+    for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) return i + (y - anchors[i]) / (anchors[i + 1] - anchors[i]);
     return anchors.length - 1;
   }
 
-  /* --- positions --- */
-  let lenMax = 1;
   function applyExplode(e) {
     for (const it of insts) {
       const t = easeIO(clamp((e - it.k) / (1 - it.k), 0, 1));
@@ -517,153 +711,317 @@ if (renderer) {
     }
     return b;
   }
+  const listOf = (bases) => bases.flatMap((p) => byBase.get(p) || []);
 
   function buildKeys() {
-    applyExplode(0);
-    const bA = boxOf(insts);
-    applyExplode(1);
-    const bE = boxOf(insts);
-    const sizeE = bE.getSize(new THREE.Vector3());
-    const fit = (box, az, el, extra = {}) => {
-      const c = box.getCenter(new THREE.Vector3());
-      const r = box.getSize(new THREE.Vector3()).length() / 2;
-      return { tx: c.x, ty: c.y, tz: c.z, dist: fitDist(r), az, el, ...extra };
+    const m = mobileQ.matches;
+    applyExplode(0); const bA = boxOf(insts);
+    applyExplode(1); const bE = boxOf(insts);
+    const fit = (box, az, el, aw, ah, extra = {}) => {
+      const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
+      return { tx: c.x, ty: c.y, tz: c.z, dist: fitDist(r, aw, ah), az, el, ...extra };
     };
-    // vue éclatée : le cadrage se fait sur la longueur (axe X écran), donc on n'utilise pas la sphère entière
-    const ecl = fit(bE, mobileQ.matches ? 52 : 14, mobileQ.matches ? 20 : 12, { e: 1 });
-    ecl.dist = mobileQ.matches ? fitDist(sizeE.length() * 0.36) : fitDist(Math.max(sizeE.x * 0.5, sizeE.y * 0.9));
-    keys = [];
-    const intro = fit(bA, 32, 16);
-    intro.dist *= mobileQ.matches ? 1.05 : 1.22;
-    keys.push({ ...intro, e: 0, focus: null, station: -1 });
-    keys.push({ ...ecl, focus: null, station: -1 });
-    DATA.stations.forEach((st, i) => {
-      const list = st.parts.flatMap((p) => byBase.get(p) || []);
-      const b = boxOf(list);
-      keys.push({ ...fit(b, i % 2 ? 22 : 34, 16), e: 1, dist: fitDist(b.getSize(new THREE.Vector3()).length() / 2) * 1.08, focus: new Set(st.parts), station: i });
+    const side = (ox) => (m ? { ox: 0, oy: 0.2 } : { ox, oy: 0 });
+    const AW = m ? 1 : 0.5, AH = m ? 0.48 : 0.84;
+    keys = steps.map((s) => {
+      const k = s.dataset.key, sc = SCENES[k] || {};
+      let K;
+      if (k === 'hero') { K = fit(bA, 32, 16, m ? AW : 0.46, AH, { e: 0, ...side(-0.24) }); K.dist *= m ? 1.02 : 1.04; }
+      else if (k === 'explode') {
+        const sz = bE.getSize(new THREE.Vector3());
+        K = fit(bE, m ? 50 : 12, m ? 20 : 13, 1, 1, { e: 1, ...(m ? { ox: 0, oy: 0.2 } : { ox: 0, oy: 0.2 }) });
+        const v = THREE.MathUtils.degToRad(camera.fov) / 2, asp = innerWidth / innerHeight;
+        K.dist = m ? fitDist(sz.length() * 0.34, 1, 0.5)
+          : Math.max(sz.x * 0.5 / (Math.tan(v) * asp * 0.8), sz.y * 0.5 / (Math.tan(v) * 0.5)) + sz.z * 0.6;
+      }
+      else if (k === 'core') { applyExplode(1); K = fit(boxOf(listOf(CORE)), 42, 18, AW, AH, { e: 1, ...side(0.2) }); K.dist *= 1.05; }
+      else if (k === 'clutch') { applyExplode(1); K = fit(boxOf(listOf(CLUTCH)), -28, 16, m ? AW : 0.42, AH, { e: 1, ...side(-0.23) }); K.dist *= m ? 1.12 : 1.05; }
+      else { K = fit(bA, 212, 18, m ? AW : 0.38, AH, { e: 0, ...side(0.27) }); K.dist *= m ? 1.5 : 1; }
+      K.focus = sc.focus ? new Set(sc.focus) : null;
+      K.labels = (m && sc.labelsM) || sc.labels || [];
+      return K;
     });
-    keys.push({ ...fit(bA, 212, 18), e: 0, focus: null, station: -1 });
     applyExplode(cur.e);
-    renderTexts();
   }
 
+  const tagState = { key: -1, alpha: 0, els: [] };
+  const explodeCopy = document.querySelector('.explode .copy');
   function targetFromScroll() {
     fScroll = scrollFloat();
     const i = Math.floor(fScroll), fr = fScroll - i;
     const A = keys[clamp(i, 0, keys.length - 1)], B = keys[clamp(i + 1, 0, keys.length - 1)];
-    // le passage monté -> éclaté suit directement le défilement ; les autres transitions marquent un temps d'arrêt
-    const t = (i === 0) ? smooth(0.05, 0.95, fr) : smooth(0.25, 0.85, fr);
-    tgt.e = lerp(A.e, B.e, t);
-    tgt.tx = lerp(A.tx, B.tx, t); tgt.ty = lerp(A.ty, B.ty, t); tgt.tz = lerp(A.tz, B.tz, t);
+    const t = i === 0 ? smooth(0.05, 0.95, fr) : smooth(0.2, 0.85, fr);
+    for (const k of ['e', 'tx', 'ty', 'tz', 'az', 'el', 'ox', 'oy']) tgt[k] = lerp(A[k], B[k], t);
     tgt.dist = Math.exp(lerp(Math.log(A.dist), Math.log(B.dist), t));
-    tgt.az = lerp(A.az, B.az, t); tgt.el = lerp(A.el, B.el, t);
     for (const it of insts) {
-      const da = A.focus ? (A.focus.has(it.base) ? 0 : 1) : 0;
-      const db = B.focus ? (B.focus.has(it.base) ? 0 : 1) : 0;
+      const da = A.focus ? (A.focus.has(it.base) ? 0 : 1) : 0, db = B.focus ? (B.focus.has(it.base) ? 0 : 1) : 0;
       it.dimT = lerp(da, db, t);
     }
-    // rail
+    // le texte de la vue éclatée arrive quand les pièces sont presque écartées
+    if (explodeCopy && !reduceMotion) {
+      const rb = explodeCopy.getBoundingClientRect().bottom;  // il s'efface dès qu'il quitte sa place en bas de l'écran
+      explodeCopy.style.opacity = Math.min(clamp((fScroll - 0.5) / 0.3, 0, 1), 1 - clamp((innerHeight * 0.9 - rb) / (innerHeight * 0.16), 0, 1)).toFixed(3);
+    }
     const near = Math.round(fScroll);
-    railEl.querySelectorAll('button').forEach((b, k) => (k === near ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
-    // repères numérotés : seulement quand un groupe est bien posé
-    const settle = 1 - smooth(0.12, 0.3, Math.abs(fScroll - near));
-    pinState.station = keys[near] ? keys[near].station : -1;
-    pinState.alpha = pinState.station >= 0 ? settle : 0;
+    tagState.alpha = keys[near] && keys[near].labels.length ? 1 - smooth(0.1, 0.28, Math.abs(fScroll - near)) : 0;
+    if (tagState.key !== near) setTags(near);
     needs = true;
   }
 
-  const pinState = { station: -1, alpha: 0, built: -2, els: [] };
+  function setTags(n) {
+    tagState.key = n; tagsEl.innerHTML = ''; tagState.els = [];
+    for (const base of (keys[n] ? keys[n].labels : [])) {
+      const el = document.createElement('div'); el.className = 'tag3d'; el.dataset.base = base; el.textContent = pname(base);
+      tagsEl.appendChild(el); tagState.els.push({ el, list: byBase.get(base) || [] });
+    }
+  }
   const v3 = new THREE.Vector3();
-  function updatePins() {
-    if (pinState.built !== pinState.station) {
-      pinsEl.innerHTML = '';
-      pinState.els = [];
-      if (pinState.station >= 0) {
-        for (const base of DATA.stations[pinState.station].parts) {
-          const el = document.createElement('div');
-          el.className = 'pin';
-          el.textContent = String(DATA.parts[base].rep).padStart(2, '0');
-          pinsEl.appendChild(el);
-          pinState.els.push({ el, list: byBase.get(base) || [] });
-        }
-      }
-      pinState.built = pinState.station;
-    }
+  function screenOf(list, out) {
+    out.set(0, 0, 0);
+    for (const it of list) { it.o.geometry.boundingBox.getCenter(v3).applyMatrix4(it.o.matrixWorld); out.add(v3); }
+    return out.divideScalar(Math.max(1, list.length)).project(camera);
+  }
+  const c3 = new THREE.Vector3();
+  function placeTag(el, list, alpha) {
+    screenOf(list, c3);
+    el.style.transform = `translate(${(c3.x * 0.5 + 0.5) * innerWidth}px, ${(-c3.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, calc(-100% - 22px))`;
+    el.style.opacity = c3.z < 1 ? alpha.toFixed(3) : 0;
+  }
+
+  function viewOffset(ox, oy) {
     const w = innerWidth, h = innerHeight;
-    for (const p of pinState.els) {
-      const c = new THREE.Vector3();
-      for (const it of p.list) {
-        if (!it.o.geometry.boundingBox) it.o.geometry.computeBoundingBox();
-        it.o.geometry.boundingBox.getCenter(v3).applyMatrix4(it.o.matrixWorld);
-        c.add(v3);
-      }
-      c.divideScalar(Math.max(1, p.list.length)).project(camera);
-      p.el.style.transform = `translate(${(c.x * 0.5 + 0.5) * w}px, ${(-c.y * 0.5 + 0.5) * h}px) translate(-50%, -50%)`;
-      p.el.style.opacity = c.z < 1 ? pinState.alpha.toFixed(3) : 0;
-    }
+    camera.aspect = w / h;
+    camera.setViewOffset(w, h, w * ox, h * oy, w, h);
   }
-
   function placeCamera() {
-    const az = THREE.MathUtils.degToRad(cur.az + (reduceMotion ? 0 : idleSwing())), el = THREE.MathUtils.degToRad(cur.el);
-    camera.position.set(
-      cur.tx + cur.dist * Math.sin(az) * Math.cos(el),
-      cur.ty + cur.dist * Math.sin(el),
-      cur.tz + cur.dist * Math.cos(az) * Math.cos(el),
-    );
+    const sw = reduceMotion ? 0 : idleSwing();
+    const az = THREE.MathUtils.degToRad(cur.az + sw + mouse.sx * 7 * heroW()), el = THREE.MathUtils.degToRad(cur.el + mouse.sy * 4 * heroW());
+    camera.position.set(cur.tx + cur.dist * Math.sin(az) * Math.cos(el), cur.ty + cur.dist * Math.sin(el), cur.tz + cur.dist * Math.cos(az) * Math.cos(el));
     camera.lookAt(cur.tx, cur.ty, cur.tz);
-    camera.near = cur.dist / 50; camera.far = cur.dist * 20; camera.updateProjectionMatrix();
-    key.position.set(camera.position.x - cur.dist * 0.4, camera.position.y + cur.dist * 0.8, camera.position.z + cur.dist * 0.2);
-    key.target.position.set(cur.tx, cur.ty, cur.tz);
+    camera.near = cur.dist / 50; camera.far = cur.dist * 20;
+    viewOffset(cur.ox, cur.oy);
+    camera.updateProjectionMatrix();
+    lights(cur.dist, new THREE.Vector3(cur.tx, cur.ty, cur.tz));
   }
-  // léger balancement quand le compresseur est monté, en haut de page
-  function idleSwing() {
-    const w = clamp(1 - fScroll * 1.6, 0, 1);
-    return w * 22 * Math.sin((performance.now() - time0) / 1000 * 0.45);
+  function lights(dist, target) {
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const back = new THREE.Vector3().subVectors(target, camera.position).normalize();
+    key.position.copy(camera.position).addScaledVector(right, -dist * 0.5).add(new THREE.Vector3(0, dist * 0.8, 0));
+    key.target.position.copy(target);
+    rim.position.copy(target).addScaledVector(back, dist * 0.9).addScaledVector(right, dist * 0.6).add(new THREE.Vector3(0, dist * 0.5, 0));
+    rim.target.position.copy(target);
+  }
+  const heroW = () => clamp(1 - fScroll * 1.6, 0, 1);
+  function idleSwing() { return heroW() * 22 * Math.sin((performance.now() - time0) / 1000 * 0.4); }
+  function moveGlow(target) {
+    v3.copy(target).project(camera);
+    glow.style.setProperty('--gx', `${((v3.x * 0.5 + 0.5) * 100).toFixed(1)}%`);
+    glow.style.setProperty('--gy', `${((-v3.y * 0.5 + 0.5) * 100).toFixed(1)}%`);
   }
 
+  /* ---------- explorateur 3D ---------- */
+  const ex = { on: false, e: 0.35, eT: 0.35, g: -1, pick: null, hover: null, tween: null, trigger: null };
+  let controls = null;
+  const exTag = document.createElement('div'); exTag.className = 'tag3d ex-tag'; exTag.style.opacity = 0; exEl.appendChild(exTag);
+  const exOffset = () => (mobileQ.matches ? [0, 0.17] : [-170 / innerWidth, 0]);  // panneau à gauche : on décale le modèle à droite
+  function groupBases(g) { return g < 0 ? null : new Set(DATA.stations[g].parts); }
+  function frameGroup(g, instant) {
+    applyExplode(ex.eT);
+    const box = g < 0 ? boxOf(insts) : boxOf(listOf(DATA.stations[g].parts));
+    applyExplode(ex.e);
+    const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
+    const m = mobileQ.matches;
+    const d = fitDist(r, m ? 0.95 : (innerWidth - 400) / innerWidth, m ? 0.5 : 0.8) * 1.05;
+    if (instant) {
+      const az = THREE.MathUtils.degToRad(34), el = THREE.MathUtils.degToRad(18);
+      controls.target.copy(c);
+      camera.position.set(c.x + d * Math.sin(az) * Math.cos(el), c.y + d * Math.sin(el), c.z + d * Math.cos(az) * Math.cos(el));
+      ex.tween = null;
+    } else ex.tween = { t: c, d };
+    needs = true;
+  }
+  function setHighlight() {
+    for (const it of insts) it.mat.emissive.setHex(it.base === ex.pick ? 0x4a2208 : it.base === ex.hover ? 0x1c2026 : 0x000000);
+    needs = true;
+  }
+  function renderInfo() {
+    if (!ex.pick) {
+      exInfo.innerHTML = `<p class="empty">${finePointer ? T('Cliquez une pièce pour afficher son nom et ses cotes.', 'Click a part to show its name and dimensions.') : T('Touchez une pièce pour afficher son nom et ses cotes.', 'Tap a part to show its name and dimensions.')}</p>`;
+      exTag.style.opacity = 0; return;
+    }
+    const p = DATA.parts[ex.pick], fr = CS.lang === 'fr';
+    const st = DATA.stations.find((s) => s.parts.includes(ex.pick));
+    exInfo.innerHTML = `<p class="nm">${fr ? p.fr : p.en}</p><p class="alt">${fr ? p.en : p.fr}</p>
+      <dl><dt>${T('Rep.', 'Ref.')}</dt><dd>${String(p.rep).padStart(2, '0')}</dd><dt>${T('Qté', 'Qty')}</dt><dd>${p.qty}</dd>
+      <dt>${T('Cotes', 'Size')}</dt><dd>${p.dims.map((v) => CS.fmt(v)).join(' × ')} mm</dd><dt>Volume</dt><dd>${CS.fmt2(p.vol)} cm³</dd>
+      <dt>${T('Groupe', 'Group')}</dt><dd>${fr ? st.fr : st.en}</dd></dl>`;
+    exTag.textContent = fr ? p.fr : p.en;
+  }
+  function openEx(trigger) {
+    ex.on = true; ex.trigger = trigger;
+    if (!controls) {
+      controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true; controls.dampingFactor = 0.09; controls.enablePan = false;
+      controls.minDistance = 60; controls.maxDistance = 6000;
+      controls.addEventListener('start', () => (ex.tween = null));
+      controls.addEventListener('change', () => (needs = true));
+    }
+    controls.enabled = true;
+    document.documentElement.classList.add('exploring');
+    exEl.hidden = false; document.body.style.overflow = 'hidden';
+    canvas.style.visibility = 'visible'; canvas.style.touchAction = 'none';
+    if (ready) { ex.e = ex.eT; applyExplode(ex.e); frameGroup(ex.g, true); }
+    renderInfo(); needs = true;
+    $('#ex-close').focus();
+  }
+  function closeEx() {
+    ex.on = false; controls.enabled = false;
+    exEl.hidden = true; document.documentElement.classList.remove('exploring'); document.body.style.overflow = '';
+    canvas.style.touchAction = '';
+    ex.pick = null; ex.hover = null; setHighlight(); renderInfo();
+    if (ready) { targetFromScroll(); applyExplode(cur.e); }
+    needs = true;
+    if (ex.trigger) ex.trigger.focus();
+  }
+  document.querySelectorAll('[data-explore]').forEach((b) => b.addEventListener('click', () => openEx(b)));
+  $('#ex-close').addEventListener('click', closeEx);
+  document.addEventListener('keydown', (ev) => {
+    if (!ex.on) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); closeEx(); return; }
+    if (ev.key !== 'Tab') return;
+    const f = [...exEl.querySelectorAll('button, input')].filter((x) => x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  });
+  exRange.addEventListener('input', () => { ex.eT = exRange.value / 100; exOut.textContent = `${exRange.value} %`; needs = true; });
+  exRange.addEventListener('change', () => frameGroup(ex.g, false));
+  $('#ex-groups').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-g]'); if (!b) return;
+    ex.g = +b.dataset.g;
+    $('#ex-groups').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (ex.pick && ex.g >= 0 && !DATA.stations[ex.g].parts.includes(ex.pick)) { ex.pick = null; setHighlight(); renderInfo(); }
+    if (ready) frameGroup(ex.g, false);
+  });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pickAt(cx, cy) {
+    if (!ready) return null;
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(insts.filter((it) => it.dim < 0.5).map((it) => it.o), false)[0];
+    return hit ? byObj.get(hit.object).base : null;
+  }
+  let down = null, hoverQ = null;
+  canvas.addEventListener('pointerdown', (ev) => { if (ex.on) down = { x: ev.clientX, y: ev.clientY }; });
+  canvas.addEventListener('pointerup', (ev) => {
+    if (!ex.on || !down) return;
+    if (Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6) { ex.pick = pickAt(ev.clientX, ev.clientY); setHighlight(); renderInfo(); }
+    down = null;
+  });
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!ex.on || !finePointer || ev.buttons) return;
+    hoverQ = [ev.clientX, ev.clientY];
+  });
+  function doHover() {
+    if (!hoverQ) return;
+    const h = pickAt(hoverQ[0], hoverQ[1]); hoverQ = null;
+    canvas.style.cursor = h ? 'pointer' : 'grab';
+    if (h !== ex.hover) { ex.hover = h; setHighlight(); }
+  }
+  document.addEventListener('cs:lang', () => {
+    tagState.els.forEach((t) => (t.el.textContent = pname(t.el.dataset.base)));
+    renderInfo(); needs = true;
+  });
+
+  /* ---------- boucle ---------- */
+  const tv = new THREE.Vector3();
   function frame(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
     const a = reduceMotion ? 1 : 1 - Math.exp(-dt * 6);
     let moving = false;
-    for (const k of ['e', 'tx', 'ty', 'tz', 'dist', 'az', 'el']) {
+    if (ready && ex.on) {
+      doHover();
+      const de = ex.eT - ex.e;
+      if (Math.abs(de) > 1e-4) { ex.e += de * a; applyExplode(ex.e); moving = true; }
+      const gs = groupBases(ex.g);
+      for (const it of insts) {
+        const dT = gs ? (gs.has(it.base) ? 0 : 1) : 0, d = dT - it.dim;
+        if (Math.abs(d) > 1e-3) { it.dim += d * a; moving = true; } else it.dim = dT;
+        setOpacity(it);
+      }
+      if (ex.tween) {
+        controls.target.lerp(ex.tween.t, a);
+        tv.subVectors(camera.position, controls.target);
+        const nd = lerp(tv.length(), ex.tween.d, a);
+        camera.position.copy(controls.target).addScaledVector(tv.normalize(), nd);
+        if (controls.target.distanceTo(ex.tween.t) < ex.tween.d * 0.002 && Math.abs(nd - ex.tween.d) < ex.tween.d * 0.002) ex.tween = null;
+        moving = true;
+      }
+      if (controls.update()) moving = true;
+      if (moving || needs) {
+        const [ox, oy] = exOffset();
+        camera.near = 2; camera.far = 20000; viewOffset(ox, oy); camera.updateProjectionMatrix();
+        lights(camera.position.distanceTo(controls.target), controls.target);
+        renderer.render(scene, camera);
+        moveGlow(controls.target);
+        if (ex.pick) placeTag(exTag, byBase.get(ex.pick) || [], 1);
+        needs = false;
+      }
+      requestAnimationFrame(frame); return;
+    }
+    mouse.sx += (mouse.x - mouse.sx) * a; mouse.sy += (mouse.y - mouse.sy) * a;
+    if (Math.abs(mouse.x - mouse.sx) > 1e-3 || Math.abs(mouse.y - mouse.sy) > 1e-3) moving = true;
+    for (const k of ['e', 'tx', 'ty', 'tz', 'dist', 'az', 'el', 'ox', 'oy']) {
       const d = tgt[k] - cur[k];
-      if (Math.abs(d) > (k === 'e' ? 1e-4 : 0.01)) { cur[k] += d * a; moving = true; } else cur[k] = tgt[k];
+      if (Math.abs(d) > (k === 'e' || k === 'ox' || k === 'oy' ? 1e-4 : 0.01)) { cur[k] += d * a; moving = true; } else cur[k] = tgt[k];
     }
     for (const it of insts) {
       const d = it.dimT - it.dim;
       if (Math.abs(d) > 1e-3) { it.dim += d * a; moving = true; } else it.dim = it.dimT;
-      const op = 1 - 0.84 * it.dim;
-      const tr = op < 0.999;
-      if (it.mat.transparent !== tr) { it.mat.transparent = tr; it.mat.depthWrite = !tr; it.mat.needsUpdate = true; }
-      it.mat.opacity = op;
-      if (it.lm) it.lm.opacity = 0.3 * (1 - 0.9 * it.dim);
+      setOpacity(it);
     }
-    const inView = scrollY < (anchors[anchors.length - 1] || 0) + innerHeight;
-    const swinging = !reduceMotion && fScroll < 0.62;
+    const end = anchors[anchors.length - 1] || 0;
+    const inView = scrollY < end + innerHeight * 0.6;
+    const swinging = !reduceMotion && heroW() > 0;
     if (ready && inView && (moving || needs || swinging)) {
       applyExplode(cur.e);
       placeCamera();
       renderer.render(scene, camera);
-      updatePins();
+      moveGlow(tv.set(cur.tx, cur.ty, cur.tz));
+      for (const t of tagState.els) placeTag(t.el, t.list, tagState.alpha);
       needs = false;
     }
     canvas.style.visibility = inView ? 'visible' : 'hidden';
+    tagsEl.style.visibility = inView ? 'visible' : 'hidden';
+    glow.style.opacity = inView ? 1 : 0;
     requestAnimationFrame(frame);
   }
+  function setOpacity(it) {
+    const op = 1 - 0.92 * it.dim, tr = op < 0.999;
+    if (it.mat.transparent !== tr) { it.mat.transparent = tr; it.mat.depthWrite = !tr; it.mat.needsUpdate = true; }
+    it.mat.opacity = op;
+  }
 
-  addEventListener('scroll', () => { if (ready) targetFromScroll(); }, { passive: true });
-  addEventListener('resize', () => { renderer.setPixelRatio(Math.min(devicePixelRatio, mobileQ.matches ? 1.5 : 2)); layout(); if (ready) targetFromScroll(); });
+  function layout() {
+    renderer.setPixelRatio(pr());
+    renderer.setSize(innerWidth, innerHeight, false);
+    computeAnchors();
+    if (ready) { buildKeys(); targetFromScroll(); }
+    needs = true;
+  }
+  addEventListener('scroll', () => { if (ready && !ex.on) targetFromScroll(); }, { passive: true });
+  addEventListener('resize', layout);
+  if (finePointer && !reduceMotion) addEventListener('pointermove', (ev) => { mouse.x = ev.clientX / innerWidth * 2 - 1; mouse.y = ev.clientY / innerHeight * 2 - 1; }, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { computeAnchors(); if (ready) targetFromScroll(); });
-
   layout();
 
-  const loader = new GLTFLoader();
-  // le modèle est publié en base64 dans un fichier texte (le format .glb n'est pas servi tel quel)
+  /* ---------- chargement du modèle ---------- */
   async function readAll(res, guess) {
     const total = Number(res.headers.get('content-length')) || guess;
     if (!res.body || !res.body.getReader) return new Uint8Array(await res.arrayBuffer());
-    const reader = res.body.getReader(), chunks = [];
-    let got = 0;
+    const reader = res.body.getReader(), chunks = []; let got = 0;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -678,70 +1036,282 @@ if (renderer) {
   async function fetchModel() {
     try {
       const r = await fetch('compresseur.glb');
-      if (r.ok) {
-        const u = await readAll(r, 4800000);
-        if (u[0] === 0x67 && u[1] === 0x6c && u[2] === 0x54 && u[3] === 0x46) return u.buffer; // « glTF »
-      }
+      if (r.ok) { const u = await readAll(r, 4800000); if (u[0] === 0x67 && u[1] === 0x6c && u[2] === 0x54 && u[3] === 0x46) return u.buffer; }
     } catch (e) {}
     const res = await fetch('compresseur-glb.txt');
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = new TextDecoder().decode(await readAll(res, 6400000));
-    const bin = atob(text.trim()), buf = new Uint8Array(bin.length);
+    const bin = atob(new TextDecoder().decode(await readAll(res, 6400000)).trim()), buf = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
     return buf.buffer;
   }
-  const onModelError = () => { loaderEl.innerHTML = T('Le modèle 3D n\'a pas pu se charger.', 'The 3D model could not be loaded.'); };
-  fetchModel().then((buf) => loader.parse(buf, '', onGltf, onModelError)).catch(onModelError);
+  const onModelError = () => { loaderEl.innerHTML = T("Le modèle 3D n'a pas pu se charger.", 'The 3D model could not be loaded.'); };
+  fetchModel().then((buf) => new GLTFLoader().parse(buf, '', onGltf, onModelError)).catch(onModelError);
   function onGltf(gltf) {
-    const model = gltf.scene;
-    root.add(model);
-    const edgeQueue = [];
-    const edgeCache = new Map();
-    model.traverse((o) => {
+    root.add(gltf.scene);
+    gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
-      const raw = (o.userData && o.userData.name) || o.name;
-      let key = san(raw);
-      if (!DATA.inst[key] && o.parent) key = san((o.parent.userData && o.parent.userData.name) || o.parent.name);
-      const d = DATA.inst[key];
+      let k = san((o.userData && o.userData.name) || o.name);
+      if (!DATA.inst[k] && o.parent) k = san((o.parent.userData && o.parent.userData.name) || o.parent.name);
+      const d = DATA.inst[k];
       if (!d) return;
-      const base = key.split('__')[0];
+      const base = k.split('__')[0];
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
-      const mat = new THREE.MeshStandardMaterial({ color: colorFor(base), metalness: 0.35, roughness: 0.46, envMapIntensity: 0.9 });
+      o.geometry.computeBoundingBox();
+      const mat = material(base);
       o.material = mat;
-      const it = { o, base, p0: o.position.clone(), d: new THREE.Vector3(d[0], d[1], d[2]), mat, lm: null, dim: 0, dimT: 0, k: 0 };
-      insts.push(it);
+      const it = { o, base, p0: o.position.clone(), d: new THREE.Vector3(d[0], d[1], d[2]), mat, dim: 0, dimT: 0, k: 0 };
+      insts.push(it); byObj.set(o, it);
       if (!byBase.has(base)) byBase.set(base, []);
       byBase.get(base).push(it);
-      edgeQueue.push(it);
     });
-    lenMax = Math.max(...insts.map((it) => it.d.length()));
+    const lenMax = Math.max(...insts.map((it) => it.d.length()));
     for (const it of insts) it.k = 0.3 * (1 - it.d.length() / lenMax);
     ready = true;
-    buildKeys();
-    computeAnchors();
-    targetFromScroll();
+    computeAnchors(); buildKeys(); targetFromScroll();
     Object.assign(cur, tgt);
     for (const it of insts) it.dim = it.dimT;
-    loaderEl.hidden = true;
-    poster.classList.add('gone');
-    // arêtes calculées petit à petit pour ne pas bloquer l'affichage
-    const lineColor = 0x0f141b;
-    const step = () => {
-      const t0 = performance.now();
-      while (edgeQueue.length && performance.now() - t0 < 24) {
-        const it = edgeQueue.shift();
-        let eg = edgeCache.get(it.o.geometry);
-        if (!eg) { eg = new THREE.EdgesGeometry(it.o.geometry, 30); edgeCache.set(it.o.geometry, eg); }
-        it.lm = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0.3 * (1 - 0.9 * it.dim) });
-        it.o.add(new THREE.LineSegments(eg, it.lm));
-      }
-      needs = true;
-      if (edgeQueue.length) setTimeout(step, 0);
-    };
-    setTimeout(step, 60);
+    loaderEl.hidden = true; poster.classList.add('gone');
+    if (ex.on) { applyExplode(ex.e); frameGroup(ex.g, true); }
   }
-
   requestAnimationFrame(frame);
+}
+</script>
+<script type="module">
+/* Principe du compresseur scroll en 3D.
+   Spirales en développante de cercle de rayon de base a : point(φ, r) = a·u(φ) + r·n(φ),
+   u = (cos φ, sin φ), n = (sin φ, −cos φ). Paroi fixe entre r = aφ et r = aφ + t.
+   Volute mobile = volute fixe tournée de 180° puis décalée du vecteur o (rayon d'orbite ro = πa − t), sans rotation.
+   Les poches sont limitées par les points de contact, là où n(φ) est parallèle à o. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const box = document.getElementById('sc3d');
+if (box) {
+const canvas = document.getElementById('sc-canvas');
+const T = window.CS.T;
+const PI = Math.PI, TAU = 2 * PI;
+const a = 6, t = 8, ro = PI * a - t, H = 34;
+const f0 = 0.5 * PI, fe = 7 * PI;
+const P = (f, r, ox = 0, oy = 0) => [a * Math.cos(f) + r * Math.sin(f) + ox, a * Math.sin(f) - r * Math.cos(f) + oy];
+const sampleN = (lo, hi, n, fn) => { const out = []; for (let i = 0; i <= n; i++) out.push(fn(lo + (hi - lo) * i / n)); return out; };
+const area = (A, B) => { const pts = A.concat([...B].reverse()); let s = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; s += p[0] * q[1] - q[0] * p[1]; } return Math.abs(s) / 2; };
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { const m = document.getElementById('sc-msg'); m.hidden = false; m.innerHTML = T("La 3D n'est pas disponible sur cet appareil.", '3D is not available on this device.'); }
+
+if (renderer) {
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 0.5));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-120, 260, 160); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 5000);
+
+// repère de travail : plan XY = plan des spirales, Z = hauteur ; on le couche pour que Z devienne la verticale
+const world = new THREE.Group(); world.rotation.x = -PI / 2; scene.add(world);
+
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness: 0.2, roughness: 0.5, ...extra });
+const wallShape = (lo, hi, shift) => {
+  const A = sampleN(lo, hi, 260, (f) => P(f, a * (f - shift)));
+  const B = sampleN(lo, hi, 260, (f) => P(f, a * (f - shift) + t)).reverse();
+  return new THREE.Shape(A.concat(B).map(([x, y]) => new THREE.Vector2(x, y)));
+};
+// volute fixe : spirale suspendue au plateau du haut (plateau transparent)
+const fixedWall = new THREE.Mesh(new THREE.ExtrudeGeometry(wallShape(f0, fe, 0), { depth: H, bevelEnabled: false, curveSegments: 1 }), mat('#2f6fd6'));
+world.add(fixedWall);
+const Rf = 172;
+const fixedPlate = new THREE.Mesh(new THREE.RingGeometry(9, Rf, 96), mat('#9fb6d6', { transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide }));
+fixedPlate.position.z = H + 0.3; world.add(fixedPlate);
+const rim = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sampleN(0, TAU, 128, (f) => new THREE.Vector3(Rf * Math.cos(f), Rf * Math.sin(f), H + 0.3))), new THREE.LineBasicMaterial({ color: '#2f6fd6', transparent: true, opacity: 0.55 }));
+world.add(rim);
+const port = new THREE.Mesh(new THREE.TorusGeometry(9, 2, 12, 48), mat('#2f6fd6'));
+port.position.z = H + 0.3; world.add(port);
+
+// volute mobile : plateau + spirale, déplacée en bloc
+const orb = new THREE.Group(); world.add(orb);
+orb.add(new THREE.Mesh(new THREE.ExtrudeGeometry(wallShape(f0 + PI, fe + PI, PI), { depth: H, bevelEnabled: false, curveSegments: 1 }), mat('#17a589')));
+const Rp = 162;
+const plate = new THREE.Mesh(new THREE.CylinderGeometry(Rp, Rp, 10, 96), mat('#3d6f67', { roughness: 0.6 }));
+plate.rotation.x = PI / 2; plate.position.z = -5; orb.add(plate);
+// repère fixé sur la volute mobile : il garde toujours la même orientation (translation, pas de rotation)
+const mk = new THREE.Mesh(new THREE.BoxGeometry(10, 26, 12), mat('#e8eef5'));
+mk.position.set(0, -Rp + 4, 6); orb.add(mk);
+const trace = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sampleN(0, TAU, 64, (f) => new THREE.Vector3(ro * Math.cos(f), -Rp + 4 + ro * Math.sin(f), 0.5))), new THREE.LineDashedMaterial({ color: '#7d8a99', dashSize: 3, gapSize: 3 }));
+trace.computeLineDistances(); world.add(trace);
+
+// flèches aspiration / refoulement
+const arrow = (color) => {
+  const g = new THREE.Group(), m = mat(color);
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 34, 16), m); s.position.y = 17; g.add(s);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(7, 16, 20), m); c.position.y = 42; g.add(c);
+  return g;
+};
+const css = () => getComputedStyle(document.documentElement);
+const disArrow = arrow('#c43d0c'); disArrow.rotation.x = PI / 2; disArrow.position.z = H + 4; world.add(disArrow);
+const sucArrow = arrow('#e3b24a');
+const sucAng = -PI / 2 - 0.35, sucR = 205;
+sucArrow.position.set(sucR * Math.cos(sucAng), sucR * Math.sin(sucAng), H / 2);
+sucArrow.rotation.z = sucAng + PI / 2; world.add(sucArrow);
+
+// poches de gaz : maillages à nombre de sommets fixe, mis à jour à chaque image
+const N = 64;
+const CH = [
+  { lo: f0, hi: fe - PI, inner: (f) => a * f + t, outer: (f) => a * f + PI * a, outerMoves: true, cOff: 1.5 * PI },
+  { lo: f0 - PI, hi: fe - 2 * PI, inner: (f) => a * f + PI * a + t, outer: (f) => a * f + 2 * PI * a, innerMoves: true, cOff: 0.5 * PI },
+];
+const curves = (ch, lo, hi, ox, oy) => [
+  sampleN(lo, hi, N, (f) => P(f, ch.inner(f), ch.innerMoves ? ox : 0, ch.innerMoves ? oy : 0)),
+  sampleN(lo, hi, N, (f) => P(f, ch.outer(f), ch.outerMoves ? ox : 0, ch.outerMoves ? oy : 0)),
+];
+CH.forEach((ch) => {
+  const ref = (c) => { const th = c - ch.cOff; return area(...curves(ch, c, c + TAU, ro * Math.cos(th), ro * Math.sin(th))); };
+  ch.Amax = ref(ch.hi - TAU); ch.Amin = ref(ch.lo);
+});
+const VPP = (N * 24 + 12);
+const pool = [];
+const z0 = 0.6, z1 = H - 0.6;
+function pocketMesh() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(VPP * 3), 3));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.7, side: THREE.DoubleSide }));
+  world.add(m); pool.push(m); return m;
+}
+function fill(m, A, B) {
+  const arr = m.geometry.attributes.position.array; let k = 0;
+  const v = (p, z) => { arr[k++] = p[0]; arr[k++] = p[1]; arr[k++] = z; };
+  const quad = (p1, z1a, p2, z2a, p3, z3a, p4, z4a) => { v(p1, z1a); v(p2, z2a); v(p3, z3a); v(p1, z1a); v(p3, z3a); v(p4, z4a); };
+  for (let i = 0; i < N; i++) {
+    const a0 = A[i], a1 = A[i + 1], b0 = B[i], b1 = B[i + 1];
+    quad(a0, z1, b0, z1, b1, z1, a1, z1);   // dessus
+    quad(a0, z0, a1, z0, b1, z0, b0, z0);   // dessous
+    quad(a0, z0, a0, z1, a1, z1, a1, z0);   // flanc intérieur
+    quad(b0, z0, b1, z0, b1, z1, b0, z1);   // flanc extérieur
+  }
+  quad(A[0], z0, B[0], z0, B[0], z1, A[0], z1);
+  quad(A[N], z0, A[N], z1, B[N], z1, B[N], z0);
+  m.geometry.attributes.position.needsUpdate = true;
+  m.geometry.computeVertexNormals();
+  m.geometry.computeBoundingSphere();
+}
+// contour de la poche suivie
+const trackGeo = new THREE.BufferGeometry();
+trackGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((2 * N + 2) * 3), 3));
+const trackMat = new THREE.LineBasicMaterial({ color: '#121922' });
+const track = new THREE.LineLoop(trackGeo, trackMat); world.add(track);
+const trackSide = new THREE.LineLoop(trackGeo.clone(), trackMat); world.add(trackSide);
+function setTrack(A, B) {
+  for (const [geo, z] of [[trackGeo, H + 0.8], [trackSide.geometry, 0.8]]) {
+    const arr = geo.attributes.position.array; let k = 0;
+    for (const p of A.concat([...B].reverse())) { arr[k++] = p[0]; arr[k++] = p[1]; arr[k++] = z; }
+    geo.attributes.position.needsUpdate = true; geo.computeBoundingSphere();
+  }
+}
+
+const cLow = new THREE.Color(), cHigh = new THREE.Color();
+function readTheme() {
+  const s = css();
+  cLow.set(s.getPropertyValue('--p-low').trim() || '#fde7b0');
+  cHigh.set(s.getPropertyValue('--p-high').trim() || '#c43d0c');
+  trackMat.color.set(s.getPropertyValue('--ink').trim() || '#121922');
+  needs = true;
+}
+
+const CYCLE = 4, th0 = CH[0].hi - 1.5 * PI;
+const phasesEl = [...document.querySelectorAll('#phases li')];
+const out = document.getElementById('sc-out'), range = document.getElementById('sc-range'), btn = document.getElementById('sc-play');
+const labSuc = document.getElementById('lab-suc'), labDis = document.getElementById('lab-dis');
+
+function update(tau) {
+  const th = th0 - TAU * tau, ox = ro * Math.cos(th), oy = ro * Math.sin(th);
+  orb.position.set(ox, oy, 0);
+  let n = 0;
+  for (const ch of CH) {
+    const base = th + ch.cOff;
+    for (let c = base + TAU * Math.ceil((ch.lo - TAU - base) / TAU); c < ch.hi; c += TAU) {
+      const lo = Math.max(c, ch.lo), hi = Math.min(c + TAU, ch.hi);
+      if (hi <= lo + 0.01) continue;
+      const [A, B] = curves(ch, lo, hi, ox, oy);
+      const m = pool[n] || pocketMesh(); n++;
+      m.visible = true; fill(m, A, B);
+      let k;
+      if (c + TAU > ch.hi) k = 0; else if (c < ch.lo) k = 1;
+      else k = Math.min(1, Math.max(0, Math.log(ch.Amax / area(A, B)) / Math.log(ch.Amax / ch.Amin)));
+      m.material.color.copy(cLow).lerp(cHigh, k);
+      m.material.opacity = c + TAU > ch.hi ? 0.7 : 1;
+      m.material.transparent = c + TAU > ch.hi;
+    }
+  }
+  for (let i = n; i < pool.length; i++) pool[i].visible = false;
+  const ch = CH[0], cyc = tau - CYCLE * Math.floor(tau / CYCLE);
+  const uOut = ch.hi + TAU - TAU * cyc, uIn = uOut - TAU;
+  let ph = -1;
+  const lo = Math.max(uIn, ch.lo), hi = Math.min(uOut, ch.hi);
+  if (uOut > ch.lo && hi > lo + 0.01) {
+    setTrack(...curves(ch, lo, hi, ox, oy)); track.visible = trackSide.visible = true;
+    ph = uOut > ch.hi ? 0 : (uIn >= ch.lo ? 1 : 2);
+  } else track.visible = trackSide.visible = false;
+  phasesEl.forEach((li, i) => li.classList.toggle('on', i === ph));
+  const deg = Math.round(tau * 360) % (CYCLE * 360);
+  out.textContent = deg + '°';
+  if (document.activeElement !== range) range.value = deg;
+  needs = true;
+}
+
+// cadrage
+const controls = new OrbitControls(camera, canvas);
+controls.enableZoom = false; controls.enablePan = false;
+controls.minPolarAngle = 0.15; controls.maxPolarAngle = 1.35;
+controls.target.set(0, H / 2, 12);
+camera.position.set(0.3, 1.25, 0.95).multiplyScalar(500).add(controls.target);
+const fine = matchMedia('(pointer: fine)').matches;
+controls.enabled = fine;
+if (!fine) canvas.style.touchAction = 'pan-y';
+controls.addEventListener('change', () => (needs = true));
+function layout() {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const v = THREE.MathUtils.degToRad(camera.fov) / 2;
+  const fitA = Math.min(v, Math.atan(Math.tan(v) * camera.aspect));
+  const dist = 178 / Math.sin(fitA);
+  const dir = camera.position.clone().sub(controls.target);
+  camera.position.copy(controls.target).addScaledVector(dir.normalize(), dist);
+  controls.update(); needs = true;
+}
+const v3 = new THREE.Vector3();
+function place(el, obj, dy = 0) {
+  obj.getWorldPosition(v3); v3.y += dy; v3.project(camera);
+  el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * box.clientWidth}px, ${(-v3.y * 0.5 + 0.5) * box.clientHeight}px) translate(-50%, -50%)`;
+}
+const sucTip = new THREE.Object3D(); sucTip.position.set(0, -6, 0); sucArrow.add(sucTip);
+const disTip = new THREE.Object3D(); disTip.position.set(0, 62, 0); disArrow.add(disTip);
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tau = reduce ? 1.6 : 0, playing = !reduce, visible = false, last = 0, needs = true;
+const SPEED = 1 / 2.8;
+const label = () => { btn.innerHTML = playing ? T('Pause', 'Pause') : T('Lecture', 'Play'); btn.setAttribute('aria-pressed', String(!playing)); };
+function frame(now) {
+  if (visible) {
+    if (playing) { if (last) tau += Math.min(0.05, (now - last) / 1000) * SPEED; update(tau); }
+    last = now;
+    if (needs) { renderer.render(scene, camera); place(labSuc, sucTip); place(labDis, disTip); needs = false; }
+  } else last = 0;
+  requestAnimationFrame(frame);
+}
+btn.addEventListener('click', () => { playing = !playing; label(); });
+range.addEventListener('input', () => { playing = false; label(); tau = range.value / 360; update(tau); });
+new IntersectionObserver((es) => { visible = es[0].isIntersecting; needs = true; }, { rootMargin: '120px' }).observe(box);
+new ResizeObserver(layout).observe(box);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+document.addEventListener('cs:lang', () => { label(); needs = true; });
+readTheme(); layout(); label(); update(tau);
+requestAnimationFrame(frame);
+}
 }
 </script>
 
