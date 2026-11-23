@@ -308,6 +308,75 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 28px var(--gut) calc(28
   .ex-info .nm { font-size: 19px; }
   .ex-info dl { grid-template-columns: auto 1fr auto 1fr; }
 }
+
+/* circuit de climatisation 3D */
+.loop { background: linear-gradient(var(--bg), #0c0f13 60%, var(--bg)); border-top: 1px solid var(--line); }
+.loop .in { display: grid; gap: 34px; }
+.loop-head { display: grid; gap: 18px; }
+.kicker { font: 600 12.5px/1 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.loop-fig { margin: 0; display: grid; gap: 16px; min-width: 0; }
+.lp3d { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 78vh; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(75% 70% at 50% 40%, #18202a, var(--surface) 72%); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.lp3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.lp3d canvas:active { cursor: grabbing; }
+.lp-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lp-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12.5px/1 var(--f-text); color: var(--ink-soft);
+  background: rgba(13, 16, 20, .78); padding: 6px 10px; border-radius: 999px; border: 1px solid #323c48; transition: color .25s var(--ease), border-color .25s var(--ease), background-color .25s var(--ease), opacity .3s var(--ease); }
+.lp-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #56626f; margin-right: 7px; vertical-align: 1px; transition: background-color .25s var(--ease); }
+.lp-tag.on { color: var(--ink); border-color: var(--accent); background: rgba(30, 18, 10, .88); }
+.lp-tag.on::before { background: var(--accent); box-shadow: 0 0 0 3px rgba(255, 122, 46, .25); }
+.lp-tag.zone { background: transparent; border-color: transparent; color: #6f7c8a; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+.lp-tag.zone::before { display: none; }
+.lp-tag.air { border-style: dashed; }
+.lp-tag.air::before { display: none; }
+.lp-tag.hot { color: #ffb08a; border-color: rgba(255, 122, 69, .55); }
+.lp-tag.cold { color: #a9e2ff; border-color: rgba(127, 212, 255, .55); }
+.lp-tag.off, .lp-tag.minor { opacity: 0; }
+.lp-tag.minor.on { opacity: 1; }
+.lp-hud { position: absolute; left: 18px; top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; pointer-events: none;
+  padding: 12px 16px 12px 12px; border-radius: 16px; background: rgba(13, 16, 20, .72); border: 1px solid var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.lp-hud-n { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 16px/1 var(--f-display); background: var(--accent); color: var(--accent-ink); }
+.lp-hud-t { font: 700 17px/1.1 var(--f-display); font-stretch: 105%; }
+.lp-hud-s { font-size: 12.5px; color: var(--ink-soft); }
+.lp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.lg-dot { width: 22px; height: 10px; border-radius: 5px; display: inline-block; background: linear-gradient(90deg, var(--c1), var(--c2)); }
+.lg-air { width: 22px; height: 10px; display: inline-block; background: radial-gradient(circle, var(--c) 0 2px, transparent 2.5px) 0 50% / 7px 10px repeat-x; }
+.lg-drop { width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+.lp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.lp-steps button { position: relative; overflow: hidden; width: 100%; height: 100%; text-align: left; display: grid; align-content: start; gap: 6px; padding: 18px 18px 22px;
+  border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); font: inherit; cursor: pointer;
+  transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease), transform .14s var(--ease); }
+.lp-steps button:hover { border-color: #3a4552; }
+.lp-steps button:active { transform: scale(.985); }
+.lp-steps .n { font: 700 13px/1 var(--f-display); color: #6f7c8a; }
+.lp-steps .t { font: 700 21px/1.1 var(--f-display); font-stretch: 105%; color: #8d99a6; letter-spacing: -.01em; }
+.lp-steps .st { font-size: 12.5px; color: #6f7c8a; }
+.lp-steps .d { font-size: 14.5px; line-height: 1.5; margin-top: 6px; color: #75818e; }
+.lp-steps .pg { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); }
+.lp-steps li.on button { border-color: rgba(255, 122, 46, .55); background: linear-gradient(#1a1714, var(--surface)); color: var(--ink); }
+.lp-steps li.on .n { color: var(--accent); }
+.lp-steps li.on .t { color: var(--ink); }
+.lp-steps li.on .st { color: var(--ink-soft); }
+.lp-steps li.on .d { color: var(--ink-soft); }
+.lp-why { display: grid; gap: 18px; padding-top: 18px; }
+.lp-why h3 { font-size: 26px; font-weight: 700; font-stretch: 105%; letter-spacing: -.01em; }
+.lp-why-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; border-top: 1px solid #3a4552; }
+.lp-why-g > div { display: grid; gap: 8px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.lp-why h4 { margin: 0; font: 650 20px/1.25 var(--f-display); font-stretch: 104%; }
+.lp-why p { color: var(--ink-soft); max-width: 52ch; }
+@media (max-width: 1100px) { .lp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lp-steps li:last-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .lp3d { aspect-ratio: 4 / 5; max-height: 82vh; }
+  .lp-tag { font-size: 11.5px; padding: 5px 8px; }
+  .lp-tag:not(.on):not(.air) { opacity: 0; }
+  .lp-hud { left: 10px; top: 10px; padding: 9px 12px 9px 9px; }
+  .lp-hud-n { width: 28px; height: 28px; font-size: 14px; }
+  .lp-hud-t { font-size: 15px; }
+  .lp-steps { grid-template-columns: minmax(0, 1fr); }
+  .lp-steps .d { display: none; }
+  .lp-steps li.on .d { display: block; }
+  .lp-why-g { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -322,6 +391,7 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 28px var(--gut) calc(28
 <header class="bar">
   <a class="wordmark" href="#top"><span data-l="fr">Compresseur <span>scroll</span></span><span data-l="en">Scroll <span>compressor</span></span></a>
   <nav class="links" aria-label="Sections">
+    <a href="#circuit"><span data-l="fr">Dans la voiture</span><span data-l="en">In the car</span></a>
     <a href="#principe"><span data-l="fr">Fonctionnement</span><span data-l="en">How it works</span></a>
     <a href="#specs"><span data-l="fr">Caractéristiques</span><span data-l="en">Specifications</span></a>
     <a href="#doc"><span data-l="fr">Documentation</span><span data-l="en">Documentation</span></a>
@@ -380,6 +450,53 @@ footer .in { max-width: 1240px; margin: 0 auto; padding: 28px var(--gut) calc(28
     </div>
   </section>
 </main>
+
+<section class="sec loop" id="circuit" aria-labelledby="loop-title">
+  <div class="in">
+    <div class="loop-head">
+      <p class="kicker"><span data-l="fr">Présentation fonctionnelle</span><span data-l="en">Functional overview</span></p>
+      <h2 id="loop-title"><span data-l="fr">Sa place dans la voiture</span><span data-l="en">Its place in the car</span></h2>
+      <p class="lead"><span data-l="fr">Le compresseur est le moteur d'une boucle fermée. Il fait circuler le fluide frigorigène entre l'avant de la voiture, où la chaleur est rejetée dehors, et l'habitacle, où elle est absorbée. Suivez une goutte de fluide sur un tour complet.</span><span data-l="en">The compressor drives a closed loop. It moves the refrigerant between the front of the car, where heat is released outside, and the cabin, where heat is absorbed. Follow one drop of refrigerant around a full lap.</span></p>
+    </div>
+    <figure class="loop-fig">
+      <div class="lp3d" id="lp3d">
+        <canvas id="lp-canvas" role="img" aria-label="Circuit de climatisation en 3D / 3D air conditioning circuit"></canvas>
+        <div class="lp-tags" id="lp-tags"></div>
+        <div class="lp-hud" aria-hidden="true">
+          <span class="lp-hud-n" id="lp-hud-n">1</span>
+          <span class="lp-hud-t" id="lp-hud-t"></span>
+          <span class="lp-hud-s" id="lp-hud-s"></span>
+        </div>
+        <p class="sc-msg" id="lp-msg" hidden></p>
+      </div>
+      <div class="lp-bar">
+        <button type="button" class="btn btn-ghost btn-sm" id="lp-play" aria-pressed="false">Pause</button>
+        <ul class="legend">
+          <li><span class="lg-dot" style="--c1:#ff5a24;--c2:#ffb340"></span><span data-l="fr">Fluide haute pression</span><span data-l="en">High-pressure refrigerant</span></li>
+          <li><span class="lg-dot" style="--c1:#9fe2ff;--c2:#3f7dff"></span><span data-l="fr">Fluide basse pression</span><span data-l="en">Low-pressure refrigerant</span></li>
+          <li><span class="lg-air" style="--c:#ff7a45"></span><span data-l="fr">Air chaud</span><span data-l="en">Warm air</span></li>
+          <li><span class="lg-air" style="--c:#7fd4ff"></span><span data-l="fr">Air froid</span><span data-l="en">Cold air</span></li>
+          <li><span class="lg-drop"></span><span data-l="fr">Goutte suivie</span><span data-l="en">Tracked drop</span></li>
+        </ul>
+      </div>
+      <p class="fig-note"><span data-l="fr">Schéma de principe en 3D : le compresseur vient de la maquette CAO, les autres composants sont simplifiés et leurs positions indicatives. Les petites billes représentent le fluide : plus grosses quand il est liquide, plus fines quand il est en vapeur. Glissez pour faire pivoter la vue, cliquez sur une étape pour y aller.</span><span data-l="en">3D principle diagram: the compressor comes from the CAD model, the other components are simplified and placed indicatively. The small beads stand for the refrigerant: larger when it is liquid, finer when it is vapour. Drag to turn the view, click a step to jump to it.</span></p>
+    </figure>
+    <ol class="lp-steps" id="lp-steps">
+      <li><button type="button" data-step="0"><span class="n">1</span><span class="t"><span data-l="fr">Compression</span><span data-l="en">Compression</span></span><span class="st"><span data-l="fr">Vapeur · haute pression</span><span data-l="en">Vapour · high pressure</span></span><span class="d"><span data-l="fr">Le compresseur aspire le fluide à l'état de vapeur, le comprime et l'envoie vers le condenseur. La pression monte, la température aussi.</span><span data-l="en">The compressor draws in the refrigerant as a vapour, compresses it and sends it to the condenser. The pressure rises, and so does the temperature.</span></span><i class="pg"></i></button></li>
+      <li><button type="button" data-step="1"><span class="n">2</span><span class="t"><span data-l="fr">Condensation</span><span data-l="en">Condensation</span></span><span class="st"><span data-l="fr">Vapeur → liquide</span><span data-l="en">Vapour → liquid</span></span><span class="d"><span data-l="fr">À l'avant de la voiture, l'air extérieur traverse le condenseur et emporte la chaleur. Le fluide redevient liquide, toujours sous haute pression.</span><span data-l="en">At the front of the car, outside air flows through the condenser and carries the heat away. The refrigerant turns back into a liquid, still at high pressure.</span></span><i class="pg"></i></button></li>
+      <li><button type="button" data-step="2"><span class="n">3</span><span class="t"><span data-l="fr">Filtration</span><span data-l="en">Filtering</span></span><span class="st"><span data-l="fr">Liquide · haute pression</span><span data-l="en">Liquid · high pressure</span></span><span class="d"><span data-l="fr">La bouteille déshydratante débarrasse le fluide de son humidité et de ses impuretés.</span><span data-l="en">The receiver-drier removes moisture and impurities from the refrigerant.</span></span><i class="pg"></i></button></li>
+      <li><button type="button" data-step="3"><span class="n">4</span><span class="t"><span data-l="fr">Détente</span><span data-l="en">Expansion</span></span><span class="st"><span data-l="fr">Liquide → mélange · basse pression</span><span data-l="en">Liquid → mixture · low pressure</span></span><span class="d"><span data-l="fr">Le détendeur fait chuter la pression. Le fluide se refroidit fortement et une partie passe déjà à l'état de vapeur.</span><span data-l="en">The expansion valve drops the pressure. The refrigerant cools sharply and part of it already turns into vapour.</span></span><i class="pg"></i></button></li>
+      <li><button type="button" data-step="4"><span class="n">5</span><span class="t"><span data-l="fr">Évaporation</span><span data-l="en">Evaporation</span></span><span class="st"><span data-l="fr">Vapeur · basse pression</span><span data-l="en">Vapour · low pressure</span></span><span class="d"><span data-l="fr">Le ventilateur souffle l'air de l'habitacle sur l'évaporateur. L'air cède sa chaleur au fluide, qui finit de se vaporiser : l'air ressort froid et sec. Le fluide est de nouveau aspiré par le compresseur.</span><span data-l="en">The blower pushes cabin air through the evaporator. The air gives its heat to the refrigerant, which finishes turning into vapour: the air comes out cold and dry. The refrigerant is drawn back into the compressor.</span></span><i class="pg"></i></button></li>
+    </ol>
+    <div class="lp-why">
+      <h3><span data-l="fr">Pourquoi ça marche</span><span data-l="en">Why it works</span></h3>
+      <div class="lp-why-g">
+        <div><h4><span data-l="fr">La chaleur va du chaud vers le froid.</span><span data-l="en">Heat flows from hot to cold.</span></h4><p><span data-l="fr">L'air de l'habitacle, plus chaud que le fluide glacé de l'évaporateur, lui cède sa chaleur. Le fluide brûlant du condenseur, lui, cède la sienne à l'air extérieur.</span><span data-l="en">Cabin air, warmer than the ice-cold refrigerant in the evaporator, gives it its heat. The hot refrigerant in the condenser gives its own heat to the outside air.</span></p></div>
+        <div><h4><span data-l="fr">Un gaz comprimé chauffe, un gaz détendu refroidit.</span><span data-l="en">A compressed gas heats up, an expanded gas cools down.</span></h4><p><span data-l="fr">Le compresseur rend le fluide plus chaud que l'air extérieur. Le détendeur le rend plus froid que l'habitacle. C'est ce qui permet de « pomper » la chaleur de l'intérieur vers l'extérieur.</span><span data-l="en">The compressor makes the refrigerant hotter than the outside air. The expansion valve makes it colder than the cabin. That is what lets heat be “pumped” from inside to outside.</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="sec work" id="principe" aria-labelledby="work-title">
   <div class="in">
@@ -516,7 +633,7 @@ const plus = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-lin
 
 /* ---------- documentation : plan du dossier ---------- */
 const OUTLINE = [
-  ['Présentation fonctionnelle', 'Functional overview'],
+  ['Présentation fonctionnelle', 'Functional overview', '#circuit', 'Circuit animé en ligne', 'Animated circuit online'],
   ['Fonctionnement du compresseur', 'How the compressor works', '#principe', 'Principe animé en ligne', 'Animated principle online'],
   ['Rôle de la poulie débrayable', 'Role of the clutch pulley'],
   ['Pièces, matériaux et procédés', 'Parts, materials and processes', '#groups', 'Nomenclature en ligne', 'Parts list online'],
@@ -1067,6 +1184,10 @@ if (renderer) {
     const lenMax = Math.max(...insts.map((it) => it.d.length()));
     for (const it of insts) it.k = 0.3 * (1 - it.d.length() / lenMax);
     ready = true;
+    // maquette montée partagée avec le circuit de climatisation
+    root.updateMatrixWorld(true);
+    CS.model = insts.map((it) => ({ geo: it.o.geometry, base: it.base, color: colorFor(it.base), matrix: new THREE.Matrix4().compose(it.p0, it.o.quaternion, it.o.scale).premultiply(it.o.parent.matrixWorld) }));
+    document.dispatchEvent(new CustomEvent('cs:model'));
     computeAnchors(); buildKeys(); targetFromScroll();
     Object.assign(cur, tgt);
     for (const it of insts) it.dim = it.dimT;
@@ -1310,6 +1431,405 @@ new ResizeObserver(layout).observe(box);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
 document.addEventListener('cs:lang', () => { label(); needs = true; });
 readTheme(); layout(); label(); update(tau);
+requestAnimationFrame(frame);
+}
+}
+</script>
+
+<script type="module">
+/* Circuit de climatisation en 3D (section « Sa place dans la voiture »).
+   Repère : Y vers le haut, avant de la voiture vers +Z, unités ≈ cm.
+   Le fluide est un nuage de billes qui suit la boucle (abscisse curviligne u ∈ [0, 1[),
+   couleur et taille selon l'état : vapeur HP chaude → liquide HP → mélange BP froid → vapeur BP.
+   Le compresseur est la maquette CAO réelle, récupérée quand le modèle principal est chargé. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const box = document.getElementById('lp3d');
+if (box) {
+const canvas = document.getElementById('lp-canvas');
+const CS = window.CS, T = CS.T;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { const m = document.getElementById('lp-msg'); m.hidden = false; m.innerHTML = T("La 3D n'est pas disponible sur cet appareil.", '3D is not available on this device.'); }
+
+if (renderer) {
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x0a0c0f, 0.45));
+const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(80, 160, 120); scene.add(key);
+const rimL = new THREE.DirectionalLight(0x8fb8ff, 1.6); rimL.position.set(-140, 60, -120); scene.add(rimL);
+const camera = new THREE.PerspectiveCamera(30, 16 / 9, 5, 3000);
+
+const metal = (color, m = 0.7, r = 0.32, extra = {}) => new THREE.MeshStandardMaterial({ color, metalness: m, roughness: r, ...extra });
+const ALU = metal('#b9c2cc', 0.75, 0.38), DARK = metal('#2a3038', 0.6, 0.45), GREY = metal('#8a939d', 0.7, 0.34);
+
+/* ---------- sol et cloison ---------- */
+const floorTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0, 'rgba(120,150,190,0.22)'); grd.addColorStop(1, 'rgba(120,150,190,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+})();
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(320, 280), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(5, -0.2, -2); scene.add(floor);
+const grid = new THREE.GridHelper(240, 24, 0x2a333d, 0x1c232b); grid.position.set(5, -0.1, -2);
+grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
+const FW_Z = -20;
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(200, 62), new THREE.MeshBasicMaterial({ color: 0x9fb6d6, transparent: true, opacity: 0.045, depthWrite: false, side: THREE.DoubleSide }));
+wall.position.set(5, 31, FW_Z); scene.add(wall);
+const wallEdge = new THREE.LineSegments(new THREE.EdgesGeometry(wall.geometry), new THREE.LineBasicMaterial({ color: 0x3a4a5c, transparent: true, opacity: 0.8 }));
+wallEdge.position.copy(wall.position); scene.add(wallEdge);
+
+/* ---------- composants ---------- */
+const anchor = (x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); scene.add(o); return o; };
+
+// échangeur à ailettes (condenseur / évaporateur) : cadre + ailettes instanciées
+function exchanger(x0, x1, y0, y1, z, depth, color) {
+  const g = new THREE.Group();
+  const finMat = metal(color, 0.7, 0.4);
+  const n = Math.round((x1 - x0) / 2.1);
+  const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, y1 - y0, depth), finMat, n);
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { m.makeTranslation(x0 + 1 + i * (x1 - x0 - 2) / (n - 1), (y0 + y1) / 2, z); fins.setMatrixAt(i, m); }
+  g.add(fins);
+  const bar = (w, h, d, x, y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), DARK); b.position.set(x, y, z); g.add(b); };
+  bar(x1 - x0 + 2, 1.6, depth + 1, (x0 + x1) / 2, y1 + 0.8);
+  bar(x1 - x0 + 2, 1.6, depth + 1, (x0 + x1) / 2, y0 - 0.8);
+  bar(2.4, y1 - y0 + 3.2, depth + 1.6, x0 - 1, (y0 + y1) / 2);
+  bar(2.4, y1 - y0 + 3.2, depth + 1.6, x1 + 1, (y0 + y1) / 2);
+  scene.add(g); return g;
+}
+// ventilateur : virole + moyeu + pales (axe Z)
+function fan(x, y, z, r, nb = 7) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 1.2, 0.9, 12, 64), DARK); g.add(ring);
+  const rotor = new THREE.Group(); g.add(rotor);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.22, r * 0.22, 3, 32), GREY); hub.rotation.x = Math.PI / 2; rotor.add(hub);
+  for (let i = 0; i < nb; i++) {
+    const p = new THREE.Group(); p.rotation.z = (i / nb) * Math.PI * 2;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(r * 0.34, r * 0.78, 0.35), metal('#3b4652', 0.4, 0.5));
+    blade.position.y = r * 0.58; blade.rotation.y = 0.55; p.add(blade); rotor.add(p);
+  }
+  scene.add(g); return rotor;
+}
+
+const COND = { x0: -76, x1: 6, y0: 4, y1: 47, z: 50 };
+const EVAP = { x0: 30, x1: 80, y0: 9, y1: 44, z: -55 };
+exchanger(COND.x0, COND.x1, COND.y0, COND.y1, COND.z, 5, '#c3ccd6');
+exchanger(EVAP.x0, EVAP.x1, EVAP.y0, EVAP.y1, EVAP.z, 6, '#c9d2da');
+const condFan = fan(-35, 26, 41, 17);
+const blower = fan(55, 26, -38, 10, 9);
+// caisson de l'évaporateur (arêtes seulement)
+const hvac = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(58, 44, 34)), new THREE.LineBasicMaterial({ color: 0x4a5a6c, transparent: true, opacity: 0.7 }));
+hvac.position.set(56, 27, -46); scene.add(hvac);
+
+// bouteille déshydratante
+const drier = new THREE.Group(); drier.position.set(22, 0, 50);
+const dBody = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 24, 40), metal('#3c4f66', 0.55, 0.35)); dBody.position.y = 20; drier.add(dBody);
+for (const yy of [8, 32]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(4.5, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), metal('#3c4f66', 0.55, 0.35)); cap.position.y = yy; if (yy < 20) cap.rotation.x = Math.PI; drier.add(cap); }
+const sight = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.2, 24), metal('#cfd8e2', 0.9, 0.15)); sight.position.y = 37; drier.add(sight);
+scene.add(drier);
+// détendeur (bloc laiton sur la cloison)
+const valve = new THREE.Mesh(new THREE.BoxGeometry(7, 7, 6), metal('#c8a052', 0.85, 0.3)); valve.position.set(41, 40, -26); scene.add(valve);
+const valveHead = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3, 24), metal('#c8a052', 0.85, 0.3)); valveHead.position.set(41, 45, -26); scene.add(valveHead);
+// pressostat
+const press = new THREE.Group(); press.position.set(-4, 56, -6);
+const pB = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 5, 24), metal('#c8a052', 0.85, 0.3)); pB.position.y = 3; press.add(pB);
+const pC = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 3.2, 24), metal('#1f252c', 0.2, 0.6)); pC.position.y = 7; press.add(pC);
+scene.add(press);
+
+// compresseur : maquette de remplacement, puis vraie maquette CAO dès qu'elle est chargée
+const COMP = { cx: -20, z: -6, top: 27, len: 34 };
+const comp = new THREE.Group(); scene.add(comp);
+const stand = new THREE.Group(); comp.add(stand);
+{ const body = new THREE.Mesh(new THREE.CylinderGeometry(12.5, 12.5, 26, 48), GREY); body.rotation.z = Math.PI / 2; body.position.set(COMP.cx + 3, 14, COMP.z); stand.add(body);
+  const pul = new THREE.Mesh(new THREE.CylinderGeometry(12.8, 12.8, 6, 48), DARK); pul.rotation.z = Math.PI / 2; pul.position.set(COMP.cx - 13, 14, COMP.z); stand.add(pul); }
+for (const px of [-12, -26]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 4, 20), metal('#c8a052', 0.85, 0.3)); p.position.set(px, COMP.top + 1, COMP.z); comp.add(p); }
+function useCAD() {
+  const M = CS.model; if (!M || !M.length) return;
+  const g = new THREE.Group(), mats = new Map();
+  for (const it of M) {
+    let mat = mats.get(it.base);
+    if (!mat) { mat = new THREE.MeshStandardMaterial({ color: it.color, metalness: /Joint/.test(it.base) ? 0 : 0.7, roughness: /Joint/.test(it.base) ? 0.7 : 0.32 }); mats.set(it.base, mat); }
+    const m = new THREE.Mesh(it.geo, mat); m.matrixAutoUpdate = false; m.matrix.copy(it.matrix); g.add(m);
+  }
+  const bb = new THREE.Box3().setFromObject(g), size = bb.getSize(V(0, 0, 0)), c = bb.getCenter(V(0, 0, 0));
+  const s = COMP.len / size.x;
+  const wrap = new THREE.Group(); wrap.add(g);
+  g.position.set(-c.x, -c.y, -c.z);
+  wrap.scale.setScalar(s);
+  wrap.position.set(COMP.cx, COMP.top - size.y * s / 2 - 0.4, COMP.z);
+  comp.remove(stand); comp.add(wrap); needs = true;
+}
+if (CS.model) useCAD(); else document.addEventListener('cs:model', useCAD, { once: true });
+
+/* ---------- la boucle de fluide ---------- */
+// polyligne à angles arrondis
+function rounded(pts, r = 4) {
+  const path = new THREE.CurvePath(); let prev = pts[0].clone();
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+    const d1 = b.clone().sub(a), d2 = c.clone().sub(b);
+    const rr = Math.min(r, d1.length() / 2, d2.length() / 2);
+    const p1 = b.clone().addScaledVector(d1.normalize(), -rr), p2 = b.clone().addScaledVector(d2.normalize(), rr);
+    if (prev.distanceTo(p1) > 1e-3) path.add(new THREE.LineCurve3(prev, p1));
+    path.add(new THREE.QuadraticBezierCurve3(p1, b.clone(), p2)); prev = p2;
+  }
+  path.add(new THREE.LineCurve3(prev, pts[pts.length - 1].clone()));
+  return path;
+}
+const serp = (x0, x1, rows, z) => { const out = []; rows.forEach((y, i) => { const [a, b] = i % 2 ? [x1, x0] : [x0, x1]; out.push(V(a, y, z), V(b, y, z)); }); return out; };
+
+// couleurs (linéaires) des états du fluide
+const C = { vapLo: new THREE.Color('#3f7dff'), vapHi: new THREE.Color('#ff3d14'), liqHi: new THREE.Color('#ffb340'), mixLo: new THREE.Color('#9fe2ff') };
+const SZ = { vap: 1.5, liq: 2.5, mix: 2.0 };
+// segments : points, étape, tube visible ?, pression, [couleur début, fin], [taille début, fin]
+const SEG = [
+  { k: 'comp', step: 0, tube: false, pts: [V(-12, COMP.top, -6), V(-12, 14, -6), V(-26, 14, -6), V(-26, COMP.top, -6)], c: [C.vapLo, C.vapHi], s: [SZ.vap, SZ.vap] },
+  { k: 'hp1', step: 0, tube: true, hp: true, pts: [V(-26, COMP.top, -6), V(-26, 56, -6), V(10, 56, -6), V(10, 56, 50), V(10, 42, 50), V(3, 42, 50)], c: [C.vapHi, C.vapHi], s: [SZ.vap, SZ.vap] },
+  { k: 'cond', step: 1, tube: true, hp: true, pts: serp(3, -73, [42, 31, 20, 9], 50).concat([V(16, 9, 50)]), c: [C.vapHi, C.liqHi], s: [SZ.vap, SZ.liq], r: 3 },
+  { k: 'drier', step: 2, tube: true, hp: true, pts: [V(16, 9, 50), V(22, 9, 50), V(22, 34, 50)], c: [C.liqHi, C.liqHi], s: [SZ.liq, SZ.liq], hide: [0.2, 1] },
+  { k: 'hp2', step: 2, tube: true, hp: true, pts: [V(22, 34, 50), V(22, 40, 50), V(22, 40, -26), V(38, 40, -26)], c: [C.liqHi, C.liqHi], s: [SZ.liq, SZ.liq] },
+  { k: 'valve', step: 3, tube: false, pts: [V(38, 40, -26), V(44, 40, -26)], c: [C.liqHi, C.mixLo], s: [SZ.liq, SZ.mix] },
+  { k: 'lp1', step: 3, tube: true, pts: [V(44, 40, -26), V(78, 40, -26), V(78, 40, -55)], c: [C.mixLo, C.mixLo], s: [SZ.mix, SZ.mix] },
+  { k: 'evap', step: 4, tube: true, pts: serp(78, 32, [40, 31, 22, 13], -55).concat([V(88, 13, -55)]), c: [C.mixLo, C.vapLo], s: [SZ.mix, SZ.vap], r: 3 },
+  { k: 'ret', step: 4, tube: true, pts: [V(88, 13, -55), V(88, 3, -55), V(88, 3, 12), V(-12, 3, 12), V(-12, 34, 12), V(-12, 34, -6), V(-12, COMP.top, -6)], c: [C.vapLo, C.vapLo], s: [SZ.vap, SZ.vap] },
+];
+const loop = new THREE.CurvePath();
+let total = 0;
+for (const s of SEG) { s.path = rounded(s.pts, s.r || 5); s.len = s.path.getLength(); s.u0 = total; total += s.len; s.path.curves.forEach((c) => loop.add(c)); }
+for (const s of SEG) { s.a = s.u0 / total; s.b = (s.u0 + s.len) / total; }
+const STEPS = [0, 1, 2, 3, 4].map((i) => ({ a: SEG.find((s) => s.step === i).a, b: SEG.filter((s) => s.step === i).pop().b }));
+
+// tubes translucides teintés selon la pression
+const tubeMat = (hp) => new THREE.MeshPhysicalMaterial({ color: hp ? '#ff9b6b' : '#8fbfff', metalness: 0.1, roughness: 0.18, transparent: true, opacity: 0.3, depthWrite: false, clearcoat: 1 });
+const TUBE_HP = tubeMat(true), TUBE_LP = tubeMat(false);
+for (const s of SEG) {
+  if (!s.tube) continue;
+  const t = new THREE.Mesh(new THREE.TubeGeometry(s.path, Math.max(8, Math.round(s.len / 1.2)), 1.35, 12, false), s.hp ? TUBE_HP : TUBE_LP);
+  t.renderOrder = 2; scene.add(t);
+}
+// raccords (petites bagues) aux entrées / sorties des composants
+const ringG = new THREE.TorusGeometry(1.75, 0.45, 10, 24);
+for (const [p, axis] of [[V(3, 42, 50), 'x'], [V(3, 9, 50), 'x'], [V(78, 40, -55), 'y'], [V(78, 13, -55), 'x'], [V(22, 34, 50), 'y'], [V(38, 40, -26), 'x'], [V(44, 40, -26), 'x']]) {
+  const r = new THREE.Mesh(ringG, GREY); r.position.copy(p); if (axis === 'x') r.rotation.y = Math.PI / 2; else r.rotation.x = Math.PI / 2; scene.add(r);
+}
+
+// table de la boucle : position, couleur, taille, visibilité, échantillonnées à pas constant
+const NS = 3000;
+const LUT = { p: new Float32Array(NS * 3), c: new Float32Array(NS * 3), s: new Float32Array(NS), v: new Float32Array(NS) };
+{
+  const pts = loop.getSpacedPoints(NS), col = new THREE.Color();
+  for (let i = 0; i < NS; i++) {
+    const u = i / NS, s = SEG.find((g) => u >= g.a && u < g.b) || SEG[SEG.length - 1];
+    const t = (u - s.a) / (s.b - s.a);
+    col.copy(s.c[0]).lerp(s.c[1], smooth(0.05, 0.95, t));
+    LUT.p.set([pts[i].x, pts[i].y, pts[i].z], i * 3); LUT.c.set([col.r, col.g, col.b], i * 3);
+    LUT.s[i] = s.s[0] + (s.s[1] - s.s[0]) * smooth(0.1, 0.9, t);
+    LUT.v[i] = s.hide && t > s.hide[0] && t < s.hide[1] ? 0 : 1;
+  }
+}
+const lutAt = (u, out) => { const f = ((u % 1) + 1) % 1 * NS, i = Math.floor(f), j = (i + 1) % NS, k = f - i; for (let a = 0; a < 3; a++) out[a] = LUT.p[i * 3 + a] * (1 - k) + LUT.p[j * 3 + a] * k; return i; };
+
+// billes : shader de points (taille en unités du monde, halo doux)
+const ptsMat = new THREE.ShaderMaterial({
+  uniforms: { uH: { value: 600 } }, transparent: true, depthWrite: false,
+  vertexShader: `attribute float size; attribute vec3 color; attribute float alpha; varying vec3 vC; varying float vA; uniform float uH;
+    void main() { vC = color; vA = alpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * projectionMatrix[1][1] * uH / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying vec3 vC; varying float vA;
+    void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float a = smoothstep(0.5, 0.18, d) * vA;
+      gl_FragColor = vec4(vC * (1.0 + 0.7 * smoothstep(0.28, 0.0, d)), a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+function cloud(n) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute('alpha', new THREE.BufferAttribute(new Float32Array(n), 1));
+  const p = new THREE.Points(g, ptsMat); p.frustumCulled = false; p.renderOrder = 3; scene.add(p); return p;
+}
+const NF = Math.round(total / 2.6);
+const fluid = cloud(NF);
+
+// courants d'air (condenseur : air extérieur réchauffé ; évaporateur : air de l'habitacle refroidi)
+const AIR_HOT = new THREE.Color('#ff7a45'), AIR_OUT = new THREE.Color('#c9d6e4'), AIR_COLD = new THREE.Color('#7fd4ff');
+const flows = [
+  { n: 260, x: [COND.x0 + 2, COND.x1 - 2], y: [COND.y0 + 2, COND.y1 - 2], z0: 92, z1: 22, zc: COND.z, c0: AIR_OUT, c1: AIR_HOT, step: 1 },
+  { n: 190, x: [EVAP.x0 + 4, EVAP.x1 - 4], y: [EVAP.y0 + 3, EVAP.y1 - 3], z0: -30, z1: -98, zc: EVAP.z, c0: AIR_HOT, c1: AIR_COLD, step: 4 },
+];
+for (const f of flows) {
+  f.pts = cloud(f.n); f.ph = new Float32Array(f.n); f.xy = new Float32Array(f.n * 2);
+  for (let i = 0; i < f.n; i++) { f.ph[i] = Math.random(); f.xy[i * 2] = Math.random(); f.xy[i * 2 + 1] = Math.random(); }
+}
+
+// goutte suivie
+const drop = new THREE.Mesh(new THREE.SphereGeometry(1.9, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+const halo = new THREE.Mesh(new THREE.SphereGeometry(3.6, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.16, depthWrite: false }));
+drop.add(halo); drop.renderOrder = 4; scene.add(drop);
+
+/* ---------- étiquettes ---------- */
+const tagsEl = document.getElementById('lp-tags');
+const TAGS = [
+  { fr: 'Compresseur', en: 'Compressor', at: anchor(-36, 38, -6), step: 0 },
+  { fr: 'Condenseur', en: 'Condenser', at: anchor(4, 52, 54), step: 1 },
+  { fr: 'Motoventilateur', en: 'Cooling fan', at: anchor(-35, 50, 38), step: 1, minor: true },
+  { fr: 'Bouteille déshydratante', en: 'Receiver-drier', at: anchor(22, -4, 50), step: 2 },
+  { fr: 'Pressostat', en: 'Pressure switch', at: anchor(-4, 67, -6), step: 0, minor: true },
+  { fr: 'Détendeur', en: 'Expansion valve', at: anchor(41, 51, -26), step: 3 },
+  { fr: 'Évaporateur', en: 'Evaporator', at: anchor(55, 49, -55), step: 4 },
+  { fr: 'Ventilateur habitacle', en: 'Cabin blower', at: anchor(55, 12, -36), step: 4, minor: true },
+  { fr: 'Air extérieur', en: 'Outside air', at: anchor(-35, 30, 92), step: 1, air: 'cold', only: true },
+  { fr: 'Air réchauffé', en: 'Warmed air', at: anchor(-62, 4, 26), step: 1, air: 'hot', only: true },
+  { fr: "Air de l'habitacle", en: 'Cabin air', at: anchor(92, 52, -26), step: 4, air: 'hot', only: true },
+  { fr: "Air froid vers l'habitacle", en: 'Cold air to the cabin', at: anchor(55, 30, -98), step: 4, air: 'cold', only: true },
+  { fr: 'Compartiment moteur', en: 'Engine bay', at: anchor(0, 1, 76), zone: true },
+  { fr: 'Habitacle', en: 'Cabin', at: anchor(70, 1, -92), zone: true },
+];
+for (const t of TAGS) {
+  t.el = document.createElement('span');
+  t.el.className = 'lp-tag' + (t.zone ? ' zone' : '') + (t.minor ? ' minor' : '') + (t.air ? ' air ' + t.air : '') + (t.only ? ' off' : '');
+  tagsEl.appendChild(t.el);
+}
+const labelTags = () => { for (const t of TAGS) t.el.innerHTML = T(t.fr, t.en); };
+
+/* ---------- étapes, caméra, interaction ---------- */
+const stepEls = [...document.querySelectorAll('#lp-steps li')];
+const hudN = document.getElementById('lp-hud-n'), hudT = document.getElementById('lp-hud-t'), hudS = document.getElementById('lp-hud-s');
+const FOCUS = [V(-15, 24, 0), V(-30, 26, 40), V(15, 26, 30), V(35, 32, -20), V(50, 24, -50)];
+const CENTER = V(6, 22, -4);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
+controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.38; controls.rotateSpeed = 0.6;
+controls.target.copy(CENTER);
+const portrait = () => box.clientWidth / box.clientHeight < 1;
+camera.position.copy(CENTER).add(portrait() ? V(0.32, 1.5, 1.0) : V(1, 0.62, 0.38));
+const fine = matchMedia('(pointer: fine)').matches;
+controls.enabled = fine; controls.enableZoom = false;
+if (!fine) canvas.style.touchAction = 'pan-y';
+controls.addEventListener('change', () => (needs = true));
+
+let FIT = 150;
+function layout() {
+  const w = box.clientWidth, h = box.clientHeight, pr = Math.min(devicePixelRatio, 2);
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  ptsMat.uniforms.uH.value = h * pr * 0.5;
+  const v = THREE.MathUtils.degToRad(camera.fov) / 2;
+  const fitA = Math.min(v, Math.atan(Math.tan(v) * camera.aspect));
+  FIT = (w / h < 1 ? 102 : 90) / Math.sin(fitA);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, FIT);
+  controls.update(); needs = true;
+}
+const v3 = new THREE.Vector3();
+function place(el, obj) {
+  obj.getWorldPosition(v3); v3.project(camera);
+  const hide = v3.z > 1;
+  el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * box.clientWidth}px, ${(-v3.y * 0.5 + 0.5) * box.clientHeight}px) translate(-50%, -50%)`;
+  el.style.visibility = hide ? 'hidden' : '';
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LAP = 16; // secondes par tour pour le fluide
+const DUR = [3.6, 4.2, 3.2, 3.2, 4.8]; // secondes par étape pour la goutte suivie
+let u = 0.002, playing = !reduce, visible = false, last = 0, needs = true, step = -1, clock = 0;
+const btn = document.getElementById('lp-play');
+const label = () => { btn.innerHTML = playing ? T('Pause', 'Pause') : T('Lecture', 'Play'); btn.setAttribute('aria-pressed', String(!playing)); };
+const stepOf = (x) => STEPS.findIndex((s) => x >= s.a && x < s.b);
+function setStep(i) {
+  if (i === step) return; step = i;
+  stepEls.forEach((li, k) => { li.classList.toggle('on', k === i); if (k !== i) li.querySelector('.pg').style.width = '0'; });
+  const li = stepEls[i];
+  hudN.textContent = i + 1;
+  hudT.innerHTML = li.querySelector('.t').innerHTML; hudS.innerHTML = li.querySelector('.st').innerHTML;
+  for (const t of TAGS) {
+    if (t.zone) continue;
+    t.el.classList.toggle('on', t.step === i && !t.air);
+    if (t.only) t.el.classList.toggle('off', t.step !== i);
+  }
+}
+const tmp = [0, 0, 0], col = new THREE.Color();
+function update(dt) {
+  clock += dt;
+  // fluide
+  const P = fluid.geometry.attributes.position.array, Cc = fluid.geometry.attributes.color.array, S = fluid.geometry.attributes.size.array, A = fluid.geometry.attributes.alpha.array;
+  const flowU = clock / LAP;
+  for (let i = 0; i < NF; i++) {
+    const k = lutAt(i / NF + flowU, tmp);
+    P[i * 3] = tmp[0]; P[i * 3 + 1] = tmp[1]; P[i * 3 + 2] = tmp[2];
+    Cc[i * 3] = LUT.c[k * 3]; Cc[i * 3 + 1] = LUT.c[k * 3 + 1]; Cc[i * 3 + 2] = LUT.c[k * 3 + 2];
+    S[i] = LUT.s[k]; A[i] = 0.85 * LUT.v[k];
+  }
+  for (const n of ['position', 'color', 'size', 'alpha']) fluid.geometry.attributes[n].needsUpdate = true;
+  // goutte suivie : même vitesse que le fluide
+  const k = lutAt(u, tmp); drop.position.set(tmp[0], tmp[1], tmp[2]); drop.visible = LUT.v[k] > 0;
+  drop.material.color.setRGB(1, 1, 1); halo.material.color.setRGB(LUT.c[k * 3], LUT.c[k * 3 + 1], LUT.c[k * 3 + 2]);
+  setStep(stepOf(((u % 1) + 1) % 1));
+  // air
+  for (const f of flows) {
+    const g = f.pts.geometry, Pp = g.attributes.position.array, Ca = g.attributes.color.array, Sa = g.attributes.size.array, Aa = g.attributes.alpha.array;
+    const boost = step === f.step ? 1 : 0.45;
+    for (let i = 0; i < f.n; i++) {
+      const t = (f.ph[i] + clock * 0.32) % 1, z = f.z0 + (f.z1 - f.z0) * t;
+      const x = f.x[0] + (f.x[1] - f.x[0]) * f.xy[i * 2], y = f.y[0] + (f.y[1] - f.y[0]) * f.xy[i * 2 + 1] + Math.sin(t * 9 + i) * 0.6;
+      Pp[i * 3] = x; Pp[i * 3 + 1] = y; Pp[i * 3 + 2] = z;
+      const past = smooth(-3, 3, (f.z0 > f.z1 ? f.zc - z : z - f.zc));
+      col.copy(f.c0).lerp(f.c1, past); Ca[i * 3] = col.r; Ca[i * 3 + 1] = col.g; Ca[i * 3 + 2] = col.b;
+      Sa[i] = 1.25; Aa[i] = boost * 0.75 * smooth(0, 0.12, t) * (1 - smooth(0.82, 1, t));
+    }
+    for (const n of ['position', 'color', 'size', 'alpha']) g.attributes[n].needsUpdate = true;
+  }
+  condFan.rotation.z -= dt * 9; blower.rotation.z += dt * 12;
+  needs = true;
+}
+// la caméra glisse doucement vers le composant actif (sans gêner la rotation manuelle)
+const aim = new THREE.Vector3();
+function steerCamera() {
+  if (step < 0) return;
+  aim.copy(CENTER).lerp(FOCUS[step], 0.42);
+  const d = aim.sub(controls.target).multiplyScalar(0.025);
+  if (d.lengthSq() < 1e-6) return;
+  controls.target.add(d); camera.position.add(d); needs = true;
+}
+function frame(now) {
+  if (visible) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    // la goutte prend le temps de chaque étape (les étapes courtes sont ralenties pour rester lisibles)
+    if (playing) { const s = STEPS[stepOf(u)] || STEPS[0]; u = (u + dt * (s.b - s.a) / DUR[stepOf(u) < 0 ? 0 : stepOf(u)]) % 1; update(dt); }
+    else if (dt) { update(0); }
+    // retour au point de vue en fin de geste
+    steerCamera();
+    if (controls.update()) needs = true;
+    if (needs) {
+      renderer.render(scene, camera);
+      for (const t of TAGS) place(t.el, t.at);
+      const pg = STEPS[step]; if (pg) stepEls[step].querySelector('.pg').style.width = (100 * clamp((u - pg.a) / (pg.b - pg.a), 0, 1)) + '%';
+      needs = false;
+    }
+  } else last = 0;
+  requestAnimationFrame(frame);
+}
+stepEls.forEach((li, i) => li.querySelector('button').addEventListener('click', () => {
+  stepEls.forEach((l) => (l.querySelector('.pg').style.width = '0'));
+  u = STEPS[i].a + 0.002; update(0);
+}));
+btn.addEventListener('click', () => { playing = !playing; label(); });
+new IntersectionObserver((es) => { visible = es[0].isIntersecting; needs = true; }, { rootMargin: '120px' }).observe(box);
+new ResizeObserver(layout).observe(box);
+document.addEventListener('cs:lang', () => { label(); labelTags(); step = -1; setStep(stepOf(u)); needs = true; });
+labelTags(); layout(); label(); update(0);
 requestAnimationFrame(frame);
 }
 }
