@@ -1,8 +1,17 @@
 # Compresseur scroll
 
-Dossier technique bilingue (français / anglais) du compresseur scroll de climatisation automobile, réalisé dans le cadre de la SAÉ 1.1 du BUT GMP.
+Dossier technique bilingue (français / anglais) du compresseur scroll de climatisation automobile, réalisé dans le cadre de la SAÉ 1.1 du BUT GMP (IUT de Poitiers, 2026-2027).
 
-Le site se présente comme une vitrine produit : le compresseur en 3D s'ouvre en vue éclatée au fil du défilement, un modèle 3D animé explique le principe de compression, et un explorateur 3D permet de le faire tourner, de l'éclater et d'identifier chaque pièce. La documentation technique (plan du dossier et nomenclature des 52 pièces en 9 groupes) est en bas de page.
+Équipe : Maël Donzelot, Jonas Gallato, Lucas Lafon, Nino Lamongie, Titouan Peralta, Mathys Thevenot.
+
+Le site se présente comme une vitrine produit :
+
+- le compresseur en 3D s'ouvre en vue éclatée au fil du défilement, avec ses pièces colorées par classe d'équivalence (une classe peut être isolée d'un clic) ;
+- « Sa place dans la voiture » : le circuit de climatisation en 3D, étape par étape ;
+- « Comment il comprime » : un modèle 3D animé des deux volutes ;
+- « Démontage » : les 22 étapes de démontage du TP, sur la maquette CAO ;
+- un explorateur 3D pour faire tourner, éclater et identifier chaque pièce ;
+- la documentation technique (plan du dossier, nomenclature des 52 pièces en 9 groupes, glossaire français / anglais), en volets dépliables.
 
 Projet étudiant : produit présenté à titre pédagogique, sans marque ni offre commerciale.
 
@@ -10,6 +19,6 @@ Projet étudiant : produit présenté à titre pédagogique, sans marque ni offr
 
 - `index.html` : la page du site
 - `compresseur.glb` : le modèle 3D (d'après les fichiers CATIA de la SAÉ, exportés en STEP)
-- `compresseur_poster.png` : rendu du compresseur, affiché pendant le chargement de la 3D et dans la section « Prenez-le en main »
+- `compresseur_poster.png` : rendu du compresseur, affiché pendant le chargement de la 3D
 
 Le site est publié avec GitHub Pages.
